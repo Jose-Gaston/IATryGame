@@ -5,9 +5,10 @@ using UnityEngine.SceneManagement;  // Para cambiar de escena
 using UnityEngine.UI;               // Text, Button, Image
 
 // Controla toda la intro. En vez de tener un script por escena, la intro es
-// una LISTA DE PASOS que se rellena en el Inspector. Hay dos tipos de paso:
+// una LISTA DE PASOS que se rellena en el Inspector. Hay tres tipos:
 //   - Con texto: el protagonista habla y se avanza pulsando en cualquier sitio.
 //   - Con botón: una flecha señala un botón y el jugador tiene que pulsarlo.
+//   - Que avanza solo: enseña unas pantallas unos segundos y sigue.
 // La X de arriba a la izquierda permite saltar la intro en cualquier momento.
 
 public class ControlIntro : MonoBehaviour
@@ -36,6 +37,11 @@ public class ControlIntro : MonoBehaviour
 
         [Tooltip("Flecha que señala el botón.")]
         public GameObject flecha;
+
+        // Un "bool" solo puede valer dos cosas: true (sí) o false (no).
+        // En el Inspector se ve como una casilla para marcar.
+        [Tooltip("Si se marca, pasa solo al siguiente cuando acaba la espera.")]
+        public bool avanzaSolo;
     }
 
     // Un "enum" es una lista de opciones con nombre. Sirve para saber
@@ -197,7 +203,13 @@ public class ControlIntro : MonoBehaviour
             yield return new WaitForSeconds(paso.espera);
         }
 
-        if (paso.boton != null)
+        if (paso.avanzaSolo)
+        {
+            // Ya ha pasado el tiempo: vamos al siguiente sin esperar al jugador.
+            // Mientras tanto el estado era "Esperando", así que pulsar no hacía nada.
+            EmpezarPaso(pasoActual + 1);
+        }
+        else if (paso.boton != null)
         {
             PrepararBoton(paso);
         }
@@ -330,7 +342,7 @@ public class ControlIntro : MonoBehaviour
             yield return null;
         }
 
-        // Aquí continuará la intro cuando hagamos la escena del fallo.
+        // Aquí continuará la intro cuando hagamos la escena del destornillador.
     }
 
     // ----------------------------------------------------------------- Saltar
