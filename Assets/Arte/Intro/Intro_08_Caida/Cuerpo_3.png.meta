@@ -1,0 +1,652 @@
+fileFormatVersion: 2
+guid: 84523da6f03538d4694d1bec6b37016c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8065735217413731404
+    second: Cuerpo_3_0
+  - first:
+      213: 6498698766609220546
+    second: Cuerpo_3_1
+  - first:
+      213: -831155889698941871
+    second: Cuerpo_3_2
+  - first:
+      213: 5364143998578696656
+    second: Cuerpo_3_3
+  - first:
+      213: 6300638937364950613
+    second: Cuerpo_3_4
+  - first:
+      213: -5836257307682210179
+    second: Cuerpo_3_5
+  - first:
+      213: -108375460466604444
+    second: Cuerpo_3_6
+  - first:
+      213: -2022305143151335202
+    second: Cuerpo_3_7
+  - first:
+      213: 8582140410997936411
+    second: Cuerpo_3_8
+  - first:
+      213: -8816150908800987782
+    second: Cuerpo_3_9
+  - first:
+      213: 2141419528841305925
+    second: Cuerpo_3_10
+  - first:
+      213: -5897270599843459186
+    second: Cuerpo_3_11
+  - first:
+      213: 6483089966984075845
+    second: Cuerpo_3_12
+  - first:
+      213: 5304706801697737205
+    second: Cuerpo_3_13
+  - first:
+      213: 6782030431741879410
+    second: Cuerpo_3_14
+  - first:
+      213: 3159396764373670592
+    second: Cuerpo_3_15
+  - first:
+      213: 1686612083461164023
+    second: Cuerpo_3_16
+  - first:
+      213: -7265199305136858764
+    second: Cuerpo_3_17
+  - first:
+      213: 114309656471059899
+    second: Cuerpo_3_18
+  - first:
+      213: -7052112950627408481
+    second: Cuerpo_3_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 1
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Cuerpo_3_0
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 79
+        width: 156
+        height: 127
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c44bd46327f3fef60800000000000000
+      internalID: 8065735217413731404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_1
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 202
+        width: 70
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c3030eb814003a50800000000000000
+      internalID: 6498698766609220546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_2
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 188
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15455893f142774f0800000000000000
+      internalID: -831155889698941871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_3
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 188
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d1a357db84417a40800000000000000
+      internalID: 5364143998578696656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_4
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 191
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55ee1a73bbd507750800000000000000
+      internalID: 6300638937364950613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_5
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 145
+        width: 39
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7ef2d586e2710fa0800000000000000
+      internalID: -5836257307682210179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_6
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 145
+        width: 21
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 466c488c719fe7ef0800000000000000
+      internalID: -108375460466604444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_7
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 154
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed8e40bdf245fe3e0800000000000000
+      internalID: -2022305143151335202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_8
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 159
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b119e02db33e91770800000000000000
+      internalID: 8582140410997936411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_9
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 138
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7d0eaa557db6a580800000000000000
+      internalID: -8816150908800987782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_10
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 79
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54f9bab37b9d7bd10800000000000000
+      internalID: 2141419528841305925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_11
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 68
+        width: 24
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8fc9ff62afa82ea0800000000000000
+      internalID: -5897270599843459186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_12
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 73
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54a1cf0e9ff88f950800000000000000
+      internalID: 6483089966984075845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_13
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 72
+        width: 21
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f9cac80bba1e9940800000000000000
+      internalID: 5304706801697737205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_14
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 37
+        width: 31
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2742dd3bebc9e1e50800000000000000
+      internalID: 6782030431741879410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_15
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 49
+        width: 24
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cad2053e9e68db20800000000000000
+      internalID: 3159396764373670592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_16
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 63
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fb859cf0cc086710800000000000000
+      internalID: 1686612083461164023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_17
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 68
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47917e289b3dc2b90800000000000000
+      internalID: -7265199305136858764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_18
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 57
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbdba54e60c169100800000000000000
+      internalID: 114309656471059899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cuerpo_3_19
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 25
+        width: 46
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f95ebe592acd12e90800000000000000
+      internalID: -7052112950627408481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Cuerpo_3_0: 8065735217413731404
+      Cuerpo_3_1: 6498698766609220546
+      Cuerpo_3_10: 2141419528841305925
+      Cuerpo_3_11: -5897270599843459186
+      Cuerpo_3_12: 6483089966984075845
+      Cuerpo_3_13: 5304706801697737205
+      Cuerpo_3_14: 6782030431741879410
+      Cuerpo_3_15: 3159396764373670592
+      Cuerpo_3_16: 1686612083461164023
+      Cuerpo_3_17: -7265199305136858764
+      Cuerpo_3_18: 114309656471059899
+      Cuerpo_3_19: -7052112950627408481
+      Cuerpo_3_2: -831155889698941871
+      Cuerpo_3_3: 5364143998578696656
+      Cuerpo_3_4: 6300638937364950613
+      Cuerpo_3_5: -5836257307682210179
+      Cuerpo_3_6: -108375460466604444
+      Cuerpo_3_7: -2022305143151335202
+      Cuerpo_3_8: 8582140410997936411
+      Cuerpo_3_9: -8816150908800987782
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

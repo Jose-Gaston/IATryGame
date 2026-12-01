@@ -5,10 +5,11 @@ using UnityEngine.SceneManagement;  // Para cambiar de escena
 using UnityEngine.UI;               // Text, Button, Image
 
 // Controla toda la intro. En vez de tener un script por escena, la intro es
-// una LISTA DE PASOS que se rellena en el Inspector. Hay tres tipos:
+// una LISTA DE PASOS que se rellena en el Inspector. Hay cuatro tipos:
 //   - Con texto: el protagonista habla y se avanza pulsando en cualquier sitio.
 //   - Con botón: una flecha señala un botón y el jugador tiene que pulsarlo.
 //   - Que avanza solo: enseña unas pantallas unos segundos y sigue.
+//   - Del virus: escribe en verde, sin caja, y sigue solo.
 // La X de arriba a la izquierda permite saltar la intro en cualquier momento.
 
 public class ControlIntro : MonoBehaviour
@@ -42,6 +43,9 @@ public class ControlIntro : MonoBehaviour
         // En el Inspector se ve como una casilla para marcar.
         [Tooltip("Si se marca, pasa solo al siguiente cuando acaba la espera.")]
         public bool avanzaSolo;
+
+        [Tooltip("Si se rellena, el texto lo escribe el virus aquí en vez de en el diálogo.")]
+        public Text textoVirus;
     }
 
     // Un "enum" es una lista de opciones con nombre. Sirve para saber
@@ -71,18 +75,22 @@ public class ControlIntro : MonoBehaviour
     [SerializeField] private GameObject flechaDialogo;
     [SerializeField] private Button zonaAvanzar;    // Botón invisible que ocupa la pantalla.
 
+    [Header("Virus")]
+    [Tooltip("Cuántas letras escribe por segundo. Más lento que el protagonista: da más miedo.")]
+    [SerializeField] private float letrasVirusPorSegundo = 9f;
+
+    [Tooltip("Segundos que se queda su mensaje en pantalla.")]
+    [SerializeField] private float pausaVirus = 3f;
+
     [Header("Saltar la intro")]
     [SerializeField] private Button botonSaltar;    // La X.
     [SerializeField] private GameObject panelSaltar;
     [SerializeField] private Button botonSi;
     [SerializeField] private Button botonNo;
 
-    [Tooltip("Escena que se carga al saltar la intro.")]
-    [SerializeField] private string escenaAlSaltar = "Principal";
-
     [Header("Final")]
-    [SerializeField] private Image fundido;         // Imagen que tapa toda la pantalla.
-    [SerializeField] private float segundosFundido = 0.8f;
+    [Tooltip("Escena que se carga al acabar la intro o al saltarla.")]
+    [SerializeField] private string escenaSiguiente = "Rebote";
 
     private Estado estado;      // Qué está pasando ahora.
     private int pasoActual;     // Por qué paso vamos. Las listas empiezan en 0.
@@ -118,7 +126,6 @@ public class ControlIntro : MonoBehaviour
     private void Start()
     {
         panelSaltar.SetActive(false);
-        fundido.gameObject.SetActive(false);
         EmpezarPaso(0);
     }
 
@@ -203,7 +210,13 @@ public class ControlIntro : MonoBehaviour
             yield return new WaitForSeconds(paso.espera);
         }
 
-        if (paso.avanzaSolo)
+        if (paso.textoVirus != null)
+        {
+            // Esperamos a que el virus acabe de escribir y pasamos al siguiente.
+            yield return EscribirVirus(paso);
+            EmpezarPaso(pasoActual + 1);
+        }
+        else if (paso.avanzaSolo)
         {
             // Ya ha pasado el tiempo: vamos al siguiente sin esperar al jugador.
             // Mientras tanto el estado era "Esperando", así que pulsar no hacía nada.
@@ -248,6 +261,26 @@ public class ControlIntro : MonoBehaviour
         }
 
         TerminarFrase();
+    }
+
+    // El virus escribe letra a letra, con un cursor detrás como en un terminal.
+    // El estado sigue siendo "Esperando", así que no se puede adelantar.
+    private IEnumerator EscribirVirus(Paso paso)
+    {
+        float letras = 0f;
+
+        while (letras < paso.texto.Length)
+        {
+            letras += letrasVirusPorSegundo * Time.deltaTime;
+            int visibles = Mathf.Min((int)letras, paso.texto.Length);
+
+            // El + junta dos textos: las letras que tocan y el cursor.
+            paso.textoVirus.text = paso.texto.Substring(0, visibles) + "_";
+            yield return null;
+        }
+
+        yield return new WaitForSeconds(pausaVirus);
+        paso.textoVirus.text = "";
     }
 
     // Muestra la frase entera y enseña la flecha.
@@ -317,32 +350,13 @@ public class ControlIntro : MonoBehaviour
 
     // ------------------------------------------------------------------ Final
 
-    // No quedan pasos: oscurecemos la pantalla.
+    // No quedan pasos: empieza el primer juego. Rebote se abre con el mismo fondo
+    // y la pala en el mismo sitio, y por eso no se nota el cambio de escena.
     private void Terminar()
     {
         estado = Estado.Terminada;
         StopAllCoroutines();
-        StartCoroutine(Oscurecer());
-    }
-
-    // Oscurece la pantalla poco a poco.
-    private IEnumerator Oscurecer()
-    {
-        fundido.gameObject.SetActive(true);
-        Color color = fundido.color;
-        float tiempo = 0f;
-
-        while (tiempo < segundosFundido)
-        {
-            tiempo += Time.deltaTime;
-
-            // Clamp01 mantiene el valor entre 0 (transparente) y 1 (opaco).
-            color.a = Mathf.Clamp01(tiempo / segundosFundido);
-            fundido.color = color;
-            yield return null;
-        }
-
-        // Aquí continuará la intro cuando hagamos la escena del destornillador.
+        SceneManager.LoadScene(escenaSiguiente);
     }
 
     // ----------------------------------------------------------------- Saltar
@@ -376,7 +390,7 @@ public class ControlIntro : MonoBehaviour
 
         // Muy importante: si no lo devolvemos a 1, el juego empezaría congelado.
         Time.timeScale = 1f;
-        SceneManager.LoadScene(escenaAlSaltar);
+        SceneManager.LoadScene(escenaSiguiente);
     }
 
     // OnDestroy se ejecuta al cerrar la escena. Es una red de seguridad
