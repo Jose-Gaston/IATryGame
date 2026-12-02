@@ -365,6 +365,43 @@ public static class Mapa
         Salida = new Vector2Int(CasaX, y);
     }
 
+    // Pasos que hay desde cada casilla hasta "origen" (muros y sitios a los que
+    // no se llega: int.MaxValue). Lo usan los Error para ir a su meta por el
+    // camino más corto: en cada cruce eligen la salida con menos pasos.
+    public static int[,] DistanciasDesde(Vector2Int origen)
+    {
+        int[,] d = new int[Ancho, Alto];
+        for (int x = 0; x < Ancho; x++)
+        {
+            for (int y = 0; y < Alto; y++)
+            {
+                d[x, y] = int.MaxValue;
+            }
+        }
+        if (EsMuro(origen))
+        {
+            return d;
+        }
+        Queue<Vector2Int> cola = new Queue<Vector2Int>();
+        d[origen.x, origen.y] = 0;
+        cola.Enqueue(origen);
+        Vector2Int[] lados = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
+        while (cola.Count > 0)
+        {
+            Vector2Int c = cola.Dequeue();
+            foreach (Vector2Int l in lados)
+            {
+                Vector2Int n = c + l;
+                if (!EsMuro(n) && d[n.x, n.y] == int.MaxValue)
+                {
+                    d[n.x, n.y] = d[c.x, c.y] + 1;
+                    cola.Enqueue(n);
+                }
+            }
+        }
+        return d;
+    }
+
     // Recorre el mapa desde la casa por anchura (una cola): cada casilla guarda
     // cuántos pasos hay hasta la casa.
     private static void CalcularDistancias()

@@ -23,6 +23,7 @@ public class Laberinto : MonoBehaviour
     [SerializeField] private Text reloj;
     [SerializeField] private Sprite cuadrado;
     [SerializeField] private Dialogo dialogo;
+    [SerializeField] private PasoSalto pasoSalto;   // El paso a Salto, al llegar a 0:00.
 
     [Header("Dibujos de los Error")]
     [Tooltip("Por colores: Rojo 0-3, Ocre 0-3, Verde 0-3, Azul 0-3.")]
@@ -47,8 +48,12 @@ public class Laberinto : MonoBehaviour
     [SerializeField] private float entreSalidas = 3f;
     [Tooltip("Lo que tarda en volver a salir el que te has comido.")]
     [SerializeField] private float vueltaASalir = 2f;
-    [Tooltip("De 0 a 1: cuánto le gusta perseguirte a cada uno.")]
-    [SerializeField] private float[] persecucion = { 0.7f, 0.5f, 0.35f, 0.2f };
+    [Tooltip("La forma de ser de cada uno (rojo, ocre, verde, azul).")]
+    [SerializeField] private EnemigoError.Caracter[] caracteres =
+    {
+        EnemigoError.Caracter.Cazador, EnemigoError.Caracter.Esquinas,
+        EnemigoError.Caracter.Paseante, EnemigoError.Caracter.Paseante,
+    };
 
     [Header("Bug (desde 1:00)")]
     [Tooltip("Segundos que quedan en el reloj cuando empieza el bug.")]
@@ -69,6 +74,7 @@ public class Laberinto : MonoBehaviour
     private readonly Dictionary<Vector2Int, SpriteRenderer> puntos = new Dictionary<Vector2Int, SpriteRenderer>();
     private readonly Dictionary<Vector2Int, SpriteRenderer> grandes = new Dictionary<Vector2Int, SpriteRenderer>();
     private readonly List<EnemigoError> enemigos = new List<EnemigoError>();
+    private readonly List<SpriteRenderer> paredes = new List<SpriteRenderer>();   // Para el paso a Salto.
     private float queda;
     private float animacion;
 
@@ -86,7 +92,7 @@ public class Laberinto : MonoBehaviour
         // igual que el último del paso desde Enjambre.
         foreach (Mapa.Tramo t in Mapa.Tramos)
         {
-            Mapa.DibujarTramo(t, cuadrado, transform);
+            paredes.Add(Mapa.DibujarTramo(t, cuadrado, transform));
         }
         foreach (Vector2Int c in Mapa.Puntos)
         {
@@ -116,7 +122,7 @@ public class Laberinto : MonoBehaviour
             EnemigoError e = new GameObject("Error").AddComponent<EnemigoError>();
             e.transform.SetParent(transform, false);
             Sprite[] suyos = { errores[i * 4], errores[i * 4 + 1], errores[i * 4 + 2], errores[i * 4 + 3] };
-            e.Preparar(this, suyos, miedo, miedoFin, cuadrado, sitios[i], persecucion[i]);
+            e.Preparar(this, suyos, miedo, miedoFin, cuadrado, sitios[i], caracteres[i]);
             enemigos.Add(e);
         }
         // Salen cuando empiezas a moverte: así nadie te pilla nada más llegar.
@@ -286,7 +292,14 @@ public class Laberinto : MonoBehaviour
             Jugando = false;
             cubo.Controlable = false;
             StopAllCoroutines();   // Se acaban los saltos.
-            Debug.Log("Laberinto: has aguantado. Aquí irá el paso a Salto.");
+
+            // Se apagan todos los puntos que quedaban.
+            foreach (SpriteRenderer p in puntos.Values) Destroy(p.gameObject);
+            foreach (SpriteRenderer g in grandes.Values) Destroy(g.gameObject);
+            puntos.Clear();
+            grandes.Clear();
+
+            pasoSalto.Empezar(paredes, enemigos, cubo);
         }
     }
 

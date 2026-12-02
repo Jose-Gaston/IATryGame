@@ -1070,6 +1070,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1795380067}
   - component: {fileID: 1795380066}
+  - component: {fileID: 1795380068}
   m_Layer: 0
   m_Name: Partida
   m_TagString: Untagged
@@ -1093,6 +1094,7 @@ MonoBehaviour:
   reloj: {fileID: 1292517932}
   cuadrado: {fileID: 21300000, guid: 39ec7c09bd99bd24f8ca12389469b94a, type: 3}
   dialogo: {fileID: 101193560}
+  pasoSalto: {fileID: 1795380068}
   errores:
   - {fileID: 21300000, guid: 5bf7834de5bfd744dacee11976128595, type: 3}
   - {fileID: 21300000, guid: e54b817c9940ec44381e851cf522a021, type: 3}
@@ -1130,18 +1132,12 @@ MonoBehaviour:
   primeraSalida: 1.5
   entreSalidas: 3
   vueltaASalir: 2
-  persecucion:
-  - 0.7
-  - 0.5
-  - 0.35
-  - 0.2
+  caracteres: 00000000010000000200000002000000i
   empiezaBug: 60
   cadaSalto: 5
   avisoSalto: 1
   areaSegura: 5
-  fraseBug: '> Un minuto.
-
-    > Les he enseñado a saltar. Atento al verde.'
+  fraseBug: "> Un minuto.\n> Les he ense\xF1ado a saltar. Atento al verde."
 --- !u!4 &1795380067
 Transform:
   m_ObjectHideFlags: 0
@@ -1157,6 +1153,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1795380068
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1795380065}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c991ad1b2ba97f42b3f5a3250675031, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PasoSalto
+  cuadrado: {fileID: 21300000, guid: 39ec7c09bd99bd24f8ca12389469b94a, type: 3}
+  fondoIslas: {fileID: 21300000, guid: 55c3bdf576b892e4bbeaddeaea9e9a62, type: 3}
+  cuboConPatas: {fileID: 21300000, guid: 813653fa5a6eb7b4b8901cddb4551022, type: 3}
+  reloj: {fileID: 1292517932}
+  escenaSiguiente: Salto
+  giro: 0.9
+  gravedad: 700
 --- !u!1 &1878503970
 GameObject:
   m_ObjectHideFlags: 0

@@ -5,7 +5,10 @@ using UnityEngine;                 // Lo básico de Unity
 // y se deshace por abajo. Tiene varios estados:
 //   - Escribiendo: aparece en la casa, escrito de arriba abajo por un cursor verde.
 //   - Esperando: quieto en la casa hasta que le toca salir.
-//   - Normal: va por los pasillos; a veces va a por ti y a veces al azar.
+//   - Normal: va por los pasillos según su forma de ser (Caracter):
+//       Cazador: siempre va a por ti, por el camino más corto.
+//       Esquinas: va de una esquina a otra; al llegar elige otra al azar.
+//       Paseante: elige un sitio al azar, va hasta allí y elige otro.
 //   - Miedo: después de un punto grande. Oscuro, más lento, huye de ti.
 //   - Volviendo: te lo has comido. Solo queda el cursor, que vuelve a la casa
 //     por el camino más corto y allí lo vuelve a escribir.
@@ -14,6 +17,8 @@ using UnityEngine;                 // Lo básico de Unity
 
 public class EnemigoError : MonoBehaviour
 {
+    public enum Caracter { Cazador, Esquinas, Paseante }
+
     private enum Estado { Escribiendo, Esperando, Normal, Miedo, Volviendo }
 
     private static readonly Color Verde = new Color32(72, 181, 111, 255);
@@ -32,7 +37,9 @@ public class EnemigoError : MonoBehaviour
     private Vector2Int direccion = Vector2Int.up;
     private float escrito;        // De 0 a 1: cuánto del dibujo está escrito.
     private float animacion;
-    private float persecucion;
+    private Caracter caracter;
+    private Vector2Int meta;          // Adónde quiere ir (Esquinas y Paseante).
+    private int[,] distanciaMeta;     // Pasos que hay desde cada casilla hasta la meta.
     private bool soltarAlAcabar;  // Le han dicho que salga mientras se escribía.
 
     // El salto del bug: a qué casilla y cuánto falta. "?" = puede no haber salto.
@@ -50,13 +57,14 @@ public class EnemigoError : MonoBehaviour
     public bool PuedeSaltar => (estado == Estado.Normal || estado == Estado.Miedo) && destino == null;
 
     public void Preparar(Laberinto l, Sprite[] dibujosNormal, Sprite[] dibujosMiedo, Sprite[] dibujosMiedoFin,
-                         Sprite cuadrado, Vector2Int sitio, float ganasDePerseguir)
+                         Sprite cuadrado, Vector2Int sitio, Caracter forma)
     {
         laberinto = l;
         normal = dibujosNormal;
         miedo = dibujosMiedo;
         miedoFin = dibujosMiedoFin;
-        persecucion = ganasDePerseguir;
+        caracter = forma;
+        NuevaMeta();
         dibujo = gameObject.AddComponent<SpriteRenderer>();
         dibujo.sortingOrder = 3;
         cursor = Piezas.Crear(cuadrado, Verde, 4, transform.parent, "Cursor");
@@ -271,18 +279,17 @@ public class EnemigoError : MonoBehaviour
             return mejor;
         }
 
-        // Normal: a veces a por ti (el paso que más le acerca), a veces al azar.
-        // Con miedo: siempre el paso que más le aleja de ti.
-        bool huye = estado == Estado.Miedo;
-        if (huye || Random.value < persecucion)
+        // Con miedo: el paso que más le aleja de ti (en línea recta; así
+        // huye un poco a lo loco, que es más fácil de pillar).
+        if (estado == Estado.Miedo)
         {
             Vector2 tu = laberinto.Jugador;
             Vector2Int mejor = opciones[0];
-            float mejorDistancia = huye ? -1f : float.MaxValue;
+            float mejorDistancia = -1f;
             foreach (Vector2Int d in opciones)
             {
                 float dist = (Mapa.Centro(casilla + Mapa.Paso(d)) - tu).sqrMagnitude;
-                if (huye ? dist > mejorDistancia : dist < mejorDistancia)
+                if (dist > mejorDistancia)
                 {
                     mejorDistancia = dist;
                     mejor = d;
@@ -290,7 +297,53 @@ public class EnemigoError : MonoBehaviour
             }
             return mejor;
         }
-        return opciones[Random.Range(0, opciones.Count)];
+
+        // Normal: cada uno va hacia su meta por el camino más corto.
+        if (caracter == Caracter.Cazador)
+        {
+            // Su meta eres tú: se recalcula en cada cruce porque te mueves.
+            distanciaMeta = Mapa.DistanciasDesde(Mapa.CasillaDe(laberinto.Jugador));
+        }
+        else if (casilla == meta || distanciaMeta == null)
+        {
+            NuevaMeta();   // Ha llegado (o aún no tenía): elige otro sitio.
+        }
+
+        // De las salidas posibles, la que deja menos pasos hasta la meta.
+        Vector2Int elegida = opciones[0];
+        int menos = int.MaxValue;
+        foreach (Vector2Int d in opciones)
+        {
+            Vector2Int n = casilla + Mapa.Paso(d);
+            if (distanciaMeta[n.x, n.y] < menos)
+            {
+                menos = distanciaMeta[n.x, n.y];
+                elegida = d;
+            }
+        }
+        return elegida;
+    }
+
+    // Elige un sitio nuevo al que ir y calcula el camino hasta él.
+    private void NuevaMeta()
+    {
+        if (caracter == Caracter.Esquinas)
+        {
+            // Las esquinas son las de los puntos grandes. Nunca repite la misma.
+            List<Vector2Int> esquinas = new List<Vector2Int>(Mapa.PuntosGrandes);
+            esquinas.Remove(meta);
+            meta = esquinas[Random.Range(0, esquinas.Count)];
+        }
+        else
+        {
+            // Cualquier casilla de pasillo fuera de la casa.
+            do
+            {
+                meta = new Vector2Int(Random.Range(1, Mapa.Ancho - 1), Random.Range(1, Mapa.Alto - 1));
+            }
+            while (Mapa.EsMuro(meta) || Mapa.EnCasa(meta) || meta == casilla);
+        }
+        distanciaMeta = Mapa.DistanciasDesde(meta);
     }
 
     private void Dibujar()
