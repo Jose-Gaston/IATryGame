@@ -3,7 +3,7 @@ using System.Collections.Generic;   // List
 using UnityEngine;                  // Lo básico de Unity
 using UnityEngine.SceneManagement;  // Para cambiar de escena
 
-// Lo que pasa cuando marcas el punto 10: el rival se rompe en trocitos,
+// Lo que pasa cuando marcas el último punto: el rival se rompe en trocitos,
 // tu pala se queda algunos, gira hasta quedar tumbada abajo y el resto de
 // trozos forman los ladrillos de Muro. Al acabar se carga la escena Muro.
 //
@@ -49,7 +49,7 @@ public class RoturaRival : MonoBehaviour
 
     private bool empezada;
 
-    // La llama el partido al llegar a 10.
+    // La llama el partido cuando ganas.
     public void Empezar()
     {
         // Por si acaso nos llaman dos veces.
@@ -169,7 +169,7 @@ public class RoturaRival : MonoBehaviour
             trozos[i] = Rectangulo(salida[i].x, salida[i].y, 4f, 2f, Crema, 3);
         }
 
-        // ---- De aquí al final, todo va con un mismo reloj (segundos desde el punto 10).
+        // ---- De aquí al final, todo va con un mismo reloj (segundos desde el último punto).
         // Así cada parte empieza y acaba cuando le toca, aunque se solapen.
         t = 1.2f;
         bool campoBorrado = false;

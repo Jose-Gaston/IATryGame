@@ -1,6 +1,7 @@
 using System.Collections;          // IEnumerator, para las corrutinas
 using System.Collections.Generic;  // List
 using UnityEngine;                 // Lo básico de Unity
+using UnityEngine.SceneManagement; // SceneManager, para cambiar de escena
 
 // El final del Muro. Cuando rompes el último ladrillo:
 //   0,0 - 0,8 s  el ladrillo tiembla, parpadea en blanco y se agrieta;
@@ -23,6 +24,9 @@ public class FinalMuro : MonoBehaviour
 
     [Tooltip("Segundos que dura la rotura hasta que la nave está formada.")]
     [SerializeField] private float duracion = 4.6f;
+
+    [Tooltip("La escena que se carga al terminar.")]
+    [SerializeField] private string escenaSiguiente = "Enjambre";
 
     [Tooltip("Segundos que tarda la nave en subir al centro.")]
     [SerializeField] private float subida = 1f;
@@ -253,7 +257,11 @@ public class FinalMuro : MonoBehaviour
             yield return dialogo.Protagonista(fraseProtagonista);
         }
 
-        // Aquí irá el paso a Enjambre, cuando exista esa escena.
+        // --- A Enjambre. Le pasamos la x de la nave para que allí aparezca
+        // en el mismo sitio y no se note el cambio de escena.
+        yield return new WaitForSeconds(0.4f);
+        Viaje.NaveX = cx;
+        SceneManager.LoadScene(escenaSiguiente);
     }
 
     // Una casilla de la nave (columna, fila, ancho, alto) en píxeles del mundo.

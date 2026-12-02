@@ -28,7 +28,7 @@ public class Partido : MonoBehaviour
 
     [Header("Final")]
     [Tooltip("Puntos que hay que marcar para ganar.")]
-    [SerializeField] private int puntosParaGanar = 10;
+    [SerializeField] private int puntosParaGanar = 5;
     [SerializeField] private RoturaRival rotura;
 
     // Los puntos también se ven aquí, en el Inspector, mientras juegas.
@@ -74,7 +74,7 @@ public class Partido : MonoBehaviour
     {
         puntosRival++;
 
-        // Si el rival llega antes a 10, la partida vuelve a empezar.
+        // Si el rival llega antes a los puntos para ganar, la partida vuelve a empezar.
         // Cuando hagamos las vidas, aquí también perderás una.
         if (puntosRival >= puntosParaGanar)
         {
@@ -102,7 +102,7 @@ public class Partido : MonoBehaviour
             marcadorRival.Mostrar(puntosRival);
         }
 
-        // A partir del punto 7, el juego empieza a romperse.
+        // A partir del punto 2, el juego empieza a romperse.
         if (fallo != null)
         {
             fallo.CambiarNivel(puntosJugador, puntosRival);

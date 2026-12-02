@@ -1,7 +1,7 @@
 using System.Collections.Generic;  // List, para guardar muchas piezas
 using UnityEngine;                  // Lo básico de Unity
 
-// El bug de Rebote. A partir de tu punto 7 el juego empieza a romperse,
+// El bug de Rebote. A partir de tu punto 2 el juego empieza a romperse,
 // y cada punto tuyo lo rompe un poco más (nivel 1, 2 y 3):
 //   - Agujeros por los que se ve el terminal verde que hay debajo.
 //   - Las líneas de arriba y abajo se parten a trozos.
@@ -27,6 +27,9 @@ public class FalloRebote : MonoBehaviour
     [SerializeField] private Camera camaraPrincipal;
 
     [Header("Ajustes")]
+    [Tooltip("Con cuántos puntos tuyos empieza el bug.")]
+    [SerializeField] private int puntoInicio = 2;
+
     [Tooltip("Segundos entre un cambio y el siguiente. No bajar de 0,3: se volvería un parpadeo.")]
     [SerializeField] private float ritmo = 0.4f;
 
@@ -118,8 +121,9 @@ public class FalloRebote : MonoBehaviour
     {
         puntosRival = puntosDelRival;
 
-        // Desde el punto 7: con 7 es nivel 1, con 8 nivel 2 y con 9 o más nivel 3.
-        int nuevo = Mathf.Clamp(puntosJugador - 6, 0, 3);
+        // Desde el punto de inicio (2): con 2 es nivel 1, con 3 nivel 2 y con 4
+        // o más nivel 3. Clamp lo deja entre 0 (sin bug) y 3 (lo peor).
+        int nuevo = Mathf.Clamp(puntosJugador - puntoInicio + 1, 0, 3);
 
         if (nuevo != nivel)
         {
@@ -129,7 +133,7 @@ public class FalloRebote : MonoBehaviour
         }
     }
 
-    // Apaga el bug del todo. La llama la rotura del rival en el punto 10.
+    // Apaga el bug del todo. La llama la rotura del rival al ganar.
     public void Apagar()
     {
         nivel = 0;

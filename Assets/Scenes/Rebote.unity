@@ -1010,7 +1010,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PalaRival
   pelota: {fileID: 232188917}
   velocidad: 120
-  error: 31
+  probabilidadFallo: 0.125
+  desvioFallo: {x: 30, y: 42}
+  desvioAcierto: 14
   limite: 99
 --- !u!1 &426231608
 GameObject:
@@ -1415,7 +1417,7 @@ MonoBehaviour:
   marcadorJugador: {fileID: 275834534}
   marcadorRival: {fileID: 1085582767}
   fallo: {fileID: 1425685460}
-  puntosParaGanar: 10
+  puntosParaGanar: 5
   rotura: {fileID: 653501175}
   puntosJugador: 0
   puntosRival: 0
@@ -2340,6 +2342,7 @@ MonoBehaviour:
   cuadrado: {fileID: 21300000, guid: 39ec7c09bd99bd24f8ca12389469b94a, type: 3}
   dibujoPelota: {fileID: 21300000, guid: 2b45ba56ca1b263449cf1cb48394bd20, type: 3}
   camaraPrincipal: {fileID: 1468487530}
+  puntoInicio: 2
   ritmo: 0.4
   retroceso:
   - 0
