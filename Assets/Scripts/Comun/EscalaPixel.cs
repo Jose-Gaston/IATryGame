@@ -1,18 +1,15 @@
 using UnityEngine;      // Cosas básicas de Unity: MonoBehaviour, Screen, Mathf...
 using UnityEngine.UI;   // Cosas de interfaz: CanvasScaler
 
-// Este script hace que nuestro dibujo de 480 x 270 se amplíe por un número
-// ENTERO (x1, x2, x3...). Si lo ampliáramos por 1,5, unos píxeles saldrían
+// Este script amplía la interfaz para que nuestro dibujo de 480 x 270 se vea
+// lo más grande posible. Cuánto hay que ampliar lo decide Escala.cs.
+// En PC es un número ENTERO (x1, x2, x3...): si fuera 1,5, unos píxeles saldrían
 // más gordos que otros y el pixel art se vería deformado.
 
 // Obliga a que el objeto tenga un CanvasScaler. Si no lo tiene, Unity lo añade.
 [RequireComponent(typeof(CanvasScaler))]
 public class EscalaPixel : MonoBehaviour
 {
-    // "const" es un valor que nunca cambia. Es el tamaño de nuestro dibujo.
-    private const float AnchoBase = 480f;
-    private const float AltoBase = 270f;
-
     // El componente de Unity que amplía o reduce toda la interfaz.
     private CanvasScaler escalador;
 
@@ -45,19 +42,6 @@ public class EscalaPixel : MonoBehaviour
         ultimoAncho = Screen.width;
         ultimoAlto = Screen.height;
 
-        // Cuántas veces cabe el dibujo a lo ancho y a lo alto.
-        // Nos quedamos con la menor (Min) para que no se salga por ningún lado.
-        float escala = Mathf.Min(ultimoAncho / AnchoBase, ultimoAlto / AltoBase);
-
-        // Si cabe al menos una vez, quitamos los decimales (Floor): 2,7 pasa a ser 2.
-        // En pantallas más pequeñas que 480 x 270 dejamos los decimales,
-        // porque si no el dibujo no cabría.
-        if (escala >= 1f)
-        {
-            escala = Mathf.Floor(escala);
-        }
-
-        // Evita una escala de 0, por ejemplo con la ventana minimizada.
-        escalador.scaleFactor = Mathf.Max(escala, 0.1f);
+        escalador.scaleFactor = Escala.Calcular();
     }
 }

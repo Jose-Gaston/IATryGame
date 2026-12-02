@@ -17,6 +17,9 @@ public class AnimacionSprites : MonoBehaviour
     [Tooltip("Marcado: al acabar vuelve a empezar. Sin marcar: se queda en el último.")]
     [SerializeField] private bool bucle = true;
 
+    [Tooltip("Marcado: sigue moviéndose aunque el juego esté en pausa.")]
+    [SerializeField] private bool ignorarPausa = false;
+
     private Image imagen;       // Donde se enseña el dibujo.
     private float tiempo;       // Segundos que lleva la animación en marcha.
 
@@ -38,7 +41,9 @@ public class AnimacionSprites : MonoBehaviour
     private void Update()
     {
         // Sumamos el tiempo que ha pasado desde el fotograma anterior.
-        tiempo += Time.deltaTime;
+        // En pausa, deltaTime vale 0 y todo se detiene. En cambio, unscaledDeltaTime
+        // es el tiempo real y no le afecta la pausa.
+        tiempo += ignorarPausa ? Time.unscaledDeltaTime : Time.deltaTime;
         MostrarDibujo();
     }
 
