@@ -88,6 +88,24 @@ public class Laberinto : MonoBehaviour
 
     private void Awake()
     {
+        // En el reto del jefe final: solo 30 segundos, los Error saltan desde
+        // el principio y más a menudo, salen antes, corren más y todos van a por ti.
+        if (Reto.En(4))
+        {
+            segundos = 30f;
+            empiezaBug = 31f;
+            cadaSalto = 2.5f;
+            primeraSalida = 0.6f;
+            entreSalidas = 0.6f;
+            velocidadError *= 1.2f;
+            caracteres = new[]
+            {
+                EnemigoError.Caracter.Cazador, EnemigoError.Caracter.Cazador,
+                EnemigoError.Caracter.Cazador, EnemigoError.Caracter.Cazador,
+            };
+            fraseBug = "> 30 segundos.\n> Atento al verde.";
+        }
+
         // Todo se dibuja ya en Awake, antes del primer fotograma: así se ve
         // igual que el último del paso desde Enjambre.
         foreach (Mapa.Tramo t in Mapa.Tramos)
@@ -299,6 +317,12 @@ public class Laberinto : MonoBehaviour
             puntos.Clear();
             grandes.Clear();
 
+            // En el reto, vuelves a la pelea final en vez de ir a Salto.
+            if (Reto.En(4))
+            {
+                Reto.Ganar();
+                return;
+            }
             pasoSalto.Empezar(paredes, enemigos, cubo);
         }
     }

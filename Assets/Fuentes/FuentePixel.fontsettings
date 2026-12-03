@@ -1506,6 +1506,38 @@ Font:
       height: 0
     advance: 4
     flipped: 0
+  - serializedVersion: 2
+    index: 224
+    uv:
+      serializedVersion: 2
+      x: 0.7578125
+      y: 0.01282051282051282
+      width: 0.0390625
+      height: 0.14102565
+    vert:
+      serializedVersion: 2
+      x: 0
+      y: 9
+      width: 5
+      height: -11
+    advance: 6
+    flipped: 0
+  - serializedVersion: 2
+    index: 228
+    uv:
+      serializedVersion: 2
+      x: 0.8203125
+      y: 0.01282051282051282
+      width: 0.0390625
+      height: 0.14102565
+    vert:
+      serializedVersion: 2
+      x: 0
+      y: 9
+      width: 5
+      height: -11
+    advance: 6
+    flipped: 0
   m_KerningValues: []
   m_PixelScale: 0.1
   m_FontData: 

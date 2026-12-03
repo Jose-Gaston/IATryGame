@@ -5,9 +5,12 @@ using UnityEngine;  // Lo básico de Unity
 //   Andante:  anda de lado a lado y se da la vuelta en las paredes y en los
 //             bordes (gominola, escarabajo, patito).
 //   Saltarin: va a saltitos (calcetin.png).
-//   Pincho:   anda despacio y pincha: si le saltas encima te hace daño (cactus.png).
+//   Pincho:   anda despacio y pincha si lo tocas de lado; desde arriba se
+//             pisa como los demás (cactus.png).
 //   Tirador:  se queda en su sitio, se gira hacia ti y dispara en horizontal
 //             (caracol cañón, grapadora.png).
+//   Brincador: se queda quieto hasta que te acercas; entonces se agacha y
+//             salta hacia donde estás (el bichito azul de las islas).
 //   Volador:  vuela hacia ti atravesando todo. Si lo pisas, desaparece un
 //             rato y vuelve, porque es un error (avion.png, el bug del nivel 2).
 //
@@ -16,7 +19,7 @@ using UnityEngine;  // Lo básico de Unity
 
 public class EnemigoSalto : MonoBehaviour
 {
-    public enum Forma { Andante, Saltarin, Pincho, Tirador, Volador }
+    public enum Forma { Andante, Saltarin, Pincho, Tirador, Volador, Brincador }
 
     private static readonly Color Verde = new Color32(72, 181, 111, 255);
 
@@ -37,7 +40,8 @@ public class EnemigoSalto : MonoBehaviour
     public Vector2 Posicion => posicion;
     // La caja con la que choca: un poco más pequeña que el dibujo, para ser justos.
     public Vector2 Tam { get; private set; }
-    public bool SePisa => forma != Forma.Pincho;
+    // Todos se pueden pisar (también el cactus).
+    public bool SePisa => true;
     // De qué color son los trocitos cuando lo aplastas.
     public Color ColorTrozos { get; set; } = Color.white;
 
@@ -88,6 +92,7 @@ public class EnemigoSalto : MonoBehaviour
             case Forma.Saltarin: Saltitos(dt); break;
             case Forma.Tirador: Disparar(dt); break;
             case Forma.Volador: Volar(dt); break;
+            case Forma.Brincador: Brincar(dt); break;
         }
 
         Tocar();
@@ -129,6 +134,39 @@ public class EnemigoSalto : MonoBehaviour
         {
             direccion = -direccion;
         }
+    }
+
+    // El brincador. "agachado" cuenta el tiempo que lleva preparando el salto:
+    // ese momento es el aviso para que te dé tiempo a apartarte.
+    private float agachado = -1f;
+
+    private void Brincar(float dt)
+    {
+        Vector2 aTi = nivel.Jugador.Posicion - posicion;
+        if (enSuelo)
+        {
+            vel.x = 0f;
+            bool cerca = Mathf.Abs(aTi.x) < 120f && Mathf.Abs(aTi.y) < 70f;
+            if (agachado < 0f && cerca && reloj > 1.2f)
+            {
+                agachado = 0f;   // Empieza a agacharse.
+                direccion = aTi.x < 0f ? -1 : 1;
+            }
+            if (agachado >= 0f)
+            {
+                agachado += dt;
+                if (agachado > 0.4f)
+                {
+                    // ¡Salta! Calcula la velocidad de lado para caer más o menos
+                    // donde estás: el salto dura unos 0,6 s (2 x 270 / 900).
+                    float lado = Mathf.Clamp(aTi.x / 0.6f, -120f, 120f);
+                    vel = new Vector2(lado, 270f);
+                    agachado = -1f;
+                    reloj = 0f;
+                }
+            }
+        }
+        Caer(dt);
     }
 
     private void Disparar(float dt)
@@ -207,10 +245,16 @@ public class EnemigoSalto : MonoBehaviour
         dibujo.enabled = true;
         int fotograma = (int)(reloj * 4f) % dibujos.Length;
         if (forma == Forma.Saltarin) fotograma = enSuelo ? 0 : 1;
+        if (forma == Forma.Brincador) fotograma = enSuelo ? 0 : 1;
         dibujo.sprite = dibujos[fotograma];
         dibujo.flipX = (direccion > 0) != miraDerechaDibujo;
         // El dibujo se apoya por abajo en la caja de choque.
         Vector2 centro = posicion + new Vector2(0f, (tamDibujo.y - Tam.y) / 2f - (tamDibujo.x >= 16f ? 2f : 0f));
+        // El brincador tiembla mientras se agacha: es el aviso de que va a saltar.
+        if (forma == Forma.Brincador && agachado >= 0f)
+        {
+            centro.x += (int)(agachado / 0.08f) % 2 == 0 ? -1f : 1f;
+        }
         transform.position = Piezas.Ajustar(centro, tamDibujo);
     }
 }

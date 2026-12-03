@@ -1,0 +1,15 @@
+# x y ancho alto (en píxeles de la imagen, desde arriba a la izquierda)
+-20 -20 298 92 pared
+322 -20 180 92 pared
+278 -20 44 66 cueva
+72 87 76 28 estanque
+191 226 18 9 roca
+411 91 18 9 roca
+51 246 18 9 roca
+371 96 18 10 arbol
+151 228 18 10 arbol
+31 132 18 10 arbol
+-30 0 30 178 borde
+-30 218 30 80 borde
+480 0 30 270 borde
+0 270 480 30 borde

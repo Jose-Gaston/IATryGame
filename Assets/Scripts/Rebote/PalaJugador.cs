@@ -36,18 +36,22 @@ public class PalaJugador : MonoBehaviour
             return;
         }
 
+        // En el reto del jefe final, el virus ha cruzado los cables: arriba
+        // es abajo y abajo es arriba. "invertir" vale -1 en el reto y 1 normal.
+        float invertir = Reto.En(1) ? -1f : 1f;
+
         // Input.GetMouseButton(0) es el botón izquierdo del ratón.
         // En el móvil, Unity convierte el dedo en "ratón", así que sirve igual.
         if (Input.GetMouseButton(0))
         {
-            SeguirPuntero();
+            SeguirPuntero(invertir);
         }
         else
         {
             // "Vertical" ya viene configurado en Unity: W y la flecha arriba dan 1,
             // S y la flecha abajo dan -1, y sin pulsar nada da 0.
             float direccion = Input.GetAxisRaw("Vertical");
-            y += direccion * velocidad * Time.deltaTime;
+            y += direccion * invertir * velocidad * Time.deltaTime;
         }
 
         // Clamp mantiene el valor entre un mínimo y un máximo: no se sale del campo.
@@ -58,7 +62,7 @@ public class PalaJugador : MonoBehaviour
     }
 
     // Acerca la pala hacia donde está el dedo o el ratón.
-    private void SeguirPuntero()
+    private void SeguirPuntero(float invertir)
     {
         // La pantalla se mide en píxeles reales; el juego, en sus propias unidades.
         // ScreenToWorldPoint traduce de una cosa a la otra.
@@ -66,6 +70,7 @@ public class PalaJugador : MonoBehaviour
 
         // MoveTowards avanza hacia el objetivo sin pasarse y sin ir más rápido
         // que el máximo. Así la pala no se teletransporta.
-        y = Mathf.MoveTowards(y, punto.y, velocidadDedo * Time.deltaTime);
+        // En el reto, la pala va al sitio contrario al dedo (punto.y * -1).
+        y = Mathf.MoveTowards(y, punto.y * invertir, velocidadDedo * Time.deltaTime);
     }
 }

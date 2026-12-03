@@ -2,7 +2,8 @@ using UnityEngine;                     // Lo básico de Unity
 using UnityEngine.SceneManagement;     // SceneManager, para cambiar de escena
 
 // Atajos para probar: pulsa un número y vas directo a ese mundo.
-//   0 = Intro, 1 = Rebote, 2 = Muro, 3 = Enjambre...
+//   0 = Intro, 1 = Rebote, 2 = Muro, 3 = Enjambre... 8 = Final y 9 = Menú.
+//   F1 a F6 = la pelea final en esa fase; F7 = el final del jefe.
 // No hace falta ponerlo en ninguna escena: se crea solo al darle a Play.
 // Solo funciona en el editor y en las versiones de prueba ("Development
 // Build"): en el juego publicado no se crea, así nadie se salta mundos.
@@ -12,7 +13,7 @@ public class AtajosPrueba : MonoBehaviour
     // El orden de la lista es el número de la tecla.
     private static readonly string[] Escenas =
     {
-        "Intro", "Rebote", "Muro", "Enjambre", "Laberinto", "Salto", "Reino", "Jefe",
+        "Intro", "Rebote", "Muro", "Enjambre", "Laberinto", "Salto", "Reino", "Jefe", "Final", "Menu",
     };
 
     // Unity llama a esta función sola al arrancar el juego, antes de cargar
@@ -49,7 +50,22 @@ public class AtajosPrueba : MonoBehaviour
             {
                 // Por si veníamos de una pausa, devolvemos el tiempo a la normalidad.
                 Time.timeScale = 1f;
+                // Con los atajos se juega cada mundo normal, no como reto del jefe.
+                Reto.Mundo = 0;
                 SceneManager.LoadScene(Escenas[i]);
+            }
+        }
+
+        // F1 a F6: la pelea final empezando en esa fase. F7: el final (el
+        // virus suelto). Así se prueba cada fase sin jugar las anteriores.
+        for (int f = 0; f < 7; f++)
+        {
+            if (Input.GetKeyDown(KeyCode.F1 + f) && Application.CanStreamedLevelBeLoaded("Jefe"))
+            {
+                Time.timeScale = 1f;
+                Reto.Mundo = 0;
+                Reto.FasesHechas = f;
+                SceneManager.LoadScene("Jefe");
             }
         }
     }

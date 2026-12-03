@@ -27,6 +27,15 @@ EditorBuildSettings:
     path: Assets/Scenes/Salto2.unity
     guid: ab49c01f50e9dc340a66ea580b4592d2
   - enabled: 1
+    path: Assets/Scenes/Reino.unity
+    guid: 9b436de306ee9d44a94b997d6ee4f1b8
+  - enabled: 1
     path: Assets/Scenes/Principal.unity
     guid: fc7e0985fc7208847ac7632ce2a37078
+  - enabled: 1
+    path: Assets/Scenes/Jefe.unity
+    guid: abd4f0db8bae3744cb3bd8587f413077
+  - enabled: 1
+    path: Assets/Scenes/Final.unity
+    guid: 10966eddf2d35db41a8a461d0b3443ea
   m_configObjects: {}

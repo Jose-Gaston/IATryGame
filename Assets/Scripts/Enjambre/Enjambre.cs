@@ -111,6 +111,16 @@ public class Enjambre : MonoBehaviour
     {
         yield return Entrada();
 
+        // En el reto del jefe final: una sola oleada, con el fallo del virus
+        // y con bichos que se parten en dos. Sin araña: al acabar, a la pelea.
+        if (Reto.En(3))
+        {
+            yield return Oleada(moscas, true);
+            nave.Disparando = false;
+            Reto.Ganar();
+            yield break;
+        }
+
         yield return Oleada(moscas, false);
         yield return Pausa(fraseOleada2);
 
@@ -497,6 +507,12 @@ public class Enjambre : MonoBehaviour
                     Explotar(e.Posicion, e.Color, 8);
                     Destroy(e.gameObject);
                     enemigos.RemoveAt(j);
+
+                    // En el reto, un bicho entero se parte en dos mitades.
+                    if (Reto.En(3) && !e.Mitad)
+                    {
+                        Partir(e);
+                    }
                 }
                 return true;
             }
@@ -508,6 +524,22 @@ public class Enjambre : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    // Crea dos copias del bicho, una a cada lado de su hueco. Son "mitades":
+    // caen de un disparo y ya no se vuelven a partir.
+    private void Partir(Enemigo e)
+    {
+        for (int lado = -1; lado <= 1; lado += 2)
+        {
+            SpriteRenderer r = Piezas.Crear(e.AlaArriba, Color.white, 2, transform, "Mitad");
+            Enemigo m = r.gameObject.AddComponent<Enemigo>();
+            m.Preparar(e.AlaArriba, e.AlaAbajo, e.Color, 1, e.Fila, e.Columna, e.Sitio + new Vector2(lado * 8f, 0f));
+            m.Mitad = true;
+            m.EnSitio = true;
+            m.Colocar(Hueco(m));
+            enemigos.Add(m);
+        }
     }
 
     // Chispas que salen en todas direcciones: de "color" y alguna crema.

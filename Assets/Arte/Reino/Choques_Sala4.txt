@@ -1,0 +1,9 @@
+# x y ancho alto (en píxeles de la imagen, desde arriba a la izquierda)
+-20 -20 520 68 pared
+-20 0 36 270 pared
+464 0 36 270 pared
+-20 260 520 30 pared
+59 81 22 9 pilar
+59 201 22 9 pilar
+399 81 22 9 pilar
+399 201 22 9 pilar

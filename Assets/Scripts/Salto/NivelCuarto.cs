@@ -6,11 +6,11 @@ using UnityEngine;                     // Lo básico de Unity
 // entre libros, una taza, teclas y lápices. Los enemigos son los PNG de las
 // compras estafa de la intro, que han cobrado vida.
 //
-// Al empezar el virus pregunta si te suena el sitio, y al ver los primeros
-// PNG se burla de ellos. Al cruzar el hueco entre las dos mesas empieza el bug:
+// Al entrar, antes de que puedas moverte, el virus pregunta si te suena el
+// sitio y se burla de los PNG. Lo dice todo al principio porque hablar
+// mientras juegas despista. Al cruzar el hueco entre las dos mesas empieza el bug:
 //   - El suelo se borra detrás de ti: ya no se puede volver atrás.
 //   - avion.png te sigue volando. Si lo pisas, vuelve al rato.
-//   - Algunas monedas son falsas: tiemblan y se convierten en calcetin.png.
 // El pingüino de peluche te hace rebotar muy alto. Al final entras en el
 // tubo del póster.
 
@@ -35,9 +35,7 @@ public class NivelCuarto : NivelSalto
     [Header("El virus")]
     [TextArea] [SerializeField] private string fraseFamiliar = "> ¿Te resulta familiar este sitio?";
     [TextArea] [SerializeField] private string frasePng =
-        "> He encontrado esto por tu ordenador.\n> ¿Por qué guardas PNG de cosas? ¿Estás bien?";
-    [Tooltip("x a partir de la que el virus habla de los PNG.")]
-    [SerializeField] private float xFrasePng = 200f;
+        "> Me he encontrado estos PNG por tu ordenador.\n> ¿Por qué los guardas?";
     [Tooltip("x a partir de la que empieza el bug.")]
     [SerializeField] private float xBug = 1060f;
     [Tooltip("Píxeles por detrás de lo más lejos que has llegado a partir de los que se borra el suelo.")]
@@ -82,23 +80,23 @@ public class NivelCuarto : NivelSalto
         // --- Segunda mesa (con el bug).
         Libros(1300f, new[] { 50f, 46f, 52f, 44f, 48f }, new[] { "#c98a3f", "#c45a4a", "#5a86a0", "#6f9a5a", "#8a4fc9" });
         Tecla(1260f, Suelo + 22f);
-        Lapiz(1420f, 1480f, Suelo + 60f);
+        Lapiz(1420f, 1480f, Suelo + 38f);
         Taza(1600f);
         Tecla(1690f, Suelo + 26f);
         // tercera parte, tras otro hueco
-        Lapiz(1860f, 1920f, Suelo + 55f);
+        Lapiz(1860f, 1920f, Suelo + 38f);
         Pinguino(2150f);
         Libros(2240f, new[] { 46f, 44f, 50f, 42f, 48f, 44f, 46f, 40f, 44f },
                new[] { "#c45a4a", "#5a86a0", "#6f9a5a", "#c98a3f", "#8a4fc9", "#c45a4a", "#5a86a0", "#6f9a5a", "#c98a3f" });
         Tecla(2540f, Suelo + 18f); Tecla(2556f, Suelo + 34f);
 
-        Fila(1306f, Suelo + 64f, 4, falsas: true);
-        Fila(1426f, Suelo + 72f, 5);
-        Fila(1560f, Suelo + 12f, 4, falsas: true);
-        Fila(1866f, Suelo + 67f, 5);
-        Fila(2000f, Suelo + 12f, 4, falsas: true);
+        Fila(1306f, Suelo + 64f, 4);
+        Fila(1426f, Suelo + 50f, 5);
+        Fila(1560f, Suelo + 12f, 4);
+        Fila(1866f, Suelo + 50f, 5);
+        Fila(2000f, Suelo + 12f, 4);
         Fila(2246f, Suelo + 104f, 4);
-        Fila(2420f, Suelo + 12f, 4, falsas: true);
+        Fila(2420f, Suelo + 12f, 4);
 
         Png(EnemigoSalto.Forma.Andante, patito, 1150f, Suelo, new Color32(255, 216, 74, 255));
         Png(EnemigoSalto.Forma.Tirador, grapadora, 1300f, Suelo + 50f, new Color32(74, 106, 208, 255));
@@ -203,13 +201,11 @@ public class NivelCuarto : NivelSalto
         pinguinos.Add((r, new Vector2(x, Suelo)));
     }
 
-    private void Fila(float x, float y, int cuantas, bool falsas = false)
+    private void Fila(float x, float y, int cuantas)
     {
         for (int i = 0; i < cuantas; i++)
         {
-            // En las filas "falsas", una de cada dos es una trampa.
-            Moneda m = PonerMoneda(new Vector2(x + i * 12f, y), falsas && i % 2 == 1);
-            m.AlConvertirse = MonedaConvertida;
+            PonerMoneda(new Vector2(x + i * 12f, y));
         }
     }
 
@@ -218,14 +214,6 @@ public class NivelCuarto : NivelSalto
         // Todos los PNG miran a la derecha en su dibujo, menos el calcetín y el cactus, que dan igual.
         EnemigoSalto e = PonerEnemigo(forma, dibujos, new Vector2(x, pie), true, grapa);
         e.ColorTrozos = color;
-    }
-
-    // Una moneda falsa se convierte en calcetin.png, con un saltito.
-    private void MonedaConvertida(Vector2 donde)
-    {
-        Trocitos(donde, Verde, 6);
-        EnemigoSalto e = PonerEnemigo(EnemigoSalto.Forma.Saltarin, calcetin, donde + new Vector2(0f, -4f), true);
-        e.ColorTrozos = new Color32(232, 88, 74, 255);
     }
 
     private static Color Html(string h)
@@ -243,22 +231,12 @@ public class NivelCuarto : NivelSalto
         yield return Fundir(1f, 0f, 0.8f);
         if (dialogo != null)
         {
-            // El virus habla mientras ya puedes moverte: no esperamos a que acabe.
-            StartCoroutine(Hablar());
+            // Las dos frases seguidas mientras miras la habitación. NivelSalto
+            // no te deja moverte hasta que acaba esta corrutina.
+            yield return new WaitForSeconds(0.4f);
+            yield return dialogo.Virus(fraseFamiliar);
+            yield return dialogo.Virus(frasePng);
         }
-    }
-
-    // Las dos frases del virus, una detrás de otra (así nunca se pisan):
-    // la primera al entrar y la segunda cuando llegas a los primeros PNG.
-    private IEnumerator Hablar()
-    {
-        yield return new WaitForSeconds(0.4f);
-        yield return dialogo.Virus(fraseFamiliar);
-        while (jugador.Posicion.x < xFrasePng)
-        {
-            yield return null;
-        }
-        yield return dialogo.Virus(frasePng);
     }
 
     protected override void Vigilar()
@@ -370,6 +348,8 @@ public class NivelCuarto : NivelSalto
             jugador.Colocar(desde + new Vector2(0f, -24f * t));
             yield return null;
         }
-        Debug.Log("Salto: has entrado en el tubo. Aquí irá el paso a Reino.");
+        // Fundido a negro y a Reino: allí sales por otro tubo.
+        yield return Fundir(0f, 1f, 0.6f);
+        UnityEngine.SceneManagement.SceneManager.LoadScene("Reino");
     }
 }

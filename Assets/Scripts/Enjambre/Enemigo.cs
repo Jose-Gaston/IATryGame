@@ -32,6 +32,14 @@ public class Enemigo : MonoBehaviour
 
     public SpriteRenderer Dibujo { get; private set; }
 
+    // En el reto del jefe final, los bichos se parten en dos al morir.
+    // Las mitades ya no se parten más.
+    public bool Mitad { get; set; }
+
+    // Sus dos dibujos (alas arriba y abajo), para poder hacer copias.
+    public Sprite AlaArriba => alaArriba;
+    public Sprite AlaAbajo => alaAbajo;
+
     private Sprite alaArriba;
     private Sprite alaAbajo;
     private int vida;

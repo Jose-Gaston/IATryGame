@@ -1,0 +1,8 @@
+# x y ancho alto (en píxeles de la imagen, desde arriba a la izquierda)
+-20 -20 520 74 pared
+-20 0 36 270 pared
+464 0 36 270 pared
+-20 260 520 30 pared
+338 136 30 18 vagoneta
+40 202 16 10 caja
+440 212 16 10 caja

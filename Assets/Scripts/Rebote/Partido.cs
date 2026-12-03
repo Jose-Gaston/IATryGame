@@ -38,6 +38,12 @@ public class Partido : MonoBehaviour
     // Si Start devuelve IEnumerator, Unity lo ejecuta como una corrutina.
     private IEnumerator Start()
     {
+        // En el reto del jefe final basta con un punto.
+        if (Reto.En(1))
+        {
+            puntosParaGanar = 1;
+        }
+
         pelota.Colocar();
 
         // Esperamos a que termine de dibujarse el campo: la pelota es lo último
@@ -56,6 +62,14 @@ public class Partido : MonoBehaviour
     {
         puntosJugador++;
         ActualizarMarcador();
+
+        // En el reto, al ganar vuelves a la pelea final (sin romper al rival).
+        if (Reto.En(1) && puntosJugador >= puntosParaGanar)
+        {
+            pelota.gameObject.SetActive(false);
+            Reto.Ganar();
+            return;
+        }
 
         // ¿Has ganado? Entonces no hay más saques: el rival se rompe.
         // "return" sale de la función, así que lo de abajo ya no se hace.

@@ -135,11 +135,11 @@ public abstract class NivelSalto : MonoBehaviour
         paralaje.Add((r.transform, centro.x, factor));
     }
 
-    protected Moneda PonerMoneda(Vector2 centro, bool falsa = false)
+    protected Moneda PonerMoneda(Vector2 centro)
     {
         Moneda m = new GameObject("Moneda").AddComponent<Moneda>();
         m.transform.SetParent(transform, false);
-        m.Preparar(this, moneda, centro, falsa);
+        m.Preparar(this, moneda, centro);
         monedas.Add(m);
         return m;
     }
@@ -231,7 +231,7 @@ public abstract class NivelSalto : MonoBehaviour
         // Monedas.
         foreach (Moneda m in monedas)
         {
-            if (m != null && m.Cogible && Piezas.Choca(jugador.Posicion, jugador.Tam, m.Posicion, Moneda.Tam))
+            if (m != null && Piezas.Choca(jugador.Posicion, jugador.Tam, m.Posicion, Moneda.Tam))
             {
                 m.Coger();
                 cogidas++;

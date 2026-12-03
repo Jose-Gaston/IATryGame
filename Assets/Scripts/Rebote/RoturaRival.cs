@@ -4,8 +4,8 @@ using UnityEngine;                  // Lo básico de Unity
 using UnityEngine.SceneManagement;  // Para cambiar de escena
 
 // Lo que pasa cuando marcas el último punto: el rival se rompe en trocitos,
-// tu pala se queda algunos, gira hasta quedar tumbada abajo y el resto de
-// trozos forman los ladrillos de Muro. Al acabar se carga la escena Muro.
+// tu pala gira hasta quedar tumbada abajo y los trozos forman los ladrillos
+// de Muro. Ningún trozo va a tu pala: tú ya eres la pala. Al acabar se carga la escena Muro.
 //
 // El truco para que no se note el cambio de escena: el último fotograma de
 // esta animación es EXACTAMENTE igual que el primero de Muro (mismos ladrillos,
@@ -34,7 +34,6 @@ public class RoturaRival : MonoBehaviour
     // Colores. Los de las filas son los de los ladrillos de Muro, de arriba a abajo.
     private static readonly Color Fondo = new Color32(27, 26, 32, 255);
     private static readonly Color Crema = new Color32(240, 228, 200, 255);
-    private static readonly Color Naranja = new Color32(245, 166, 91, 255);
     private static readonly Color Verde = new Color32(72, 181, 111, 255);
     private static readonly Color[] Filas =
     {
@@ -44,8 +43,7 @@ public class RoturaRival : MonoBehaviour
         new Color32(90, 134, 160, 255),
     };
 
-    private const int TrozosParaTi = 6;     // Los que se queda tu pala.
-    private const int Ladrillos = 40;       // 4 filas de 10.
+    private const int Ladrillos = 40;       // 4 filas de 10: un trozo por ladrillo.
 
     private bool empezada;
 
@@ -146,10 +144,10 @@ public class RoturaRival : MonoBehaviour
             Destroy(g.gameObject);
         }
 
-        // ---- 2. Estalla en 46 trozos.
+        // ---- 2. Estalla en 40 trozos, uno por ladrillo.
         palaRival.gameObject.SetActive(false);
 
-        int total = TrozosParaTi + Ladrillos;
+        int total = Ladrillos;
         var trozos = new SpriteRenderer[total];
         var salida = new Vector2[total];      // Donde empieza cada trozo.
         var vuelo = new Vector2[total];       // Hasta donde sale volando.
@@ -158,8 +156,8 @@ public class RoturaRival : MonoBehaviour
 
         for (int i = 0; i < total; i++)
         {
-            // La pala (8 x 40) partida en 2 columnas y 23 filas de trozos de 4 x 2.
-            salida[i] = new Vector2(izquierda + (i % 2) * 4f + 2f, arriba + Mathf.Round((i / 2) * 40f / 23f) + 1f);
+            // La pala (8 x 40) partida en 2 columnas y 20 filas de trozos de 4 x 2.
+            salida[i] = new Vector2(izquierda + (i % 2) * 4f + 2f, arriba + Mathf.Round((i / 2) * 40f / 20f) + 1f);
 
             // Cada trozo sale en una dirección y con una fuerza al azar.
             float angulo = Random.Range(0f, 2f * Mathf.PI);
@@ -200,29 +198,17 @@ public class RoturaRival : MonoBehaviour
             {
                 Vector2 donde = Vector2.Lerp(salida[i], vuelo[i], estallido);
 
-                if (i < TrozosParaTi)
-                {
-                    // Estos van a tu pala y se vuelven naranjas por el camino.
-                    float ir = Suave((t - 2.4f) / 0.9f);
-                    Vector2 pala = new Vector2(24f, 135f + (i - 3) * 6f);
-                    donde = Vector2.Lerp(donde, pala, ir);
-                    trozos[i].color = Color.Lerp(Crema, Naranja, ir);
-                    trozos[i].gameObject.SetActive(ir < 1f);
-                    Colocar(trozos[i].transform, donde.x, donde.y, 4f, 2f);
-                }
-                else
-                {
-                    // Estos van a su ladrillo y crecen. Cada columna sale un poco después.
-                    int ladrillo = ((i - TrozosParaTi) * 7) % Ladrillos;
-                    int fila = ladrillo / 10;
-                    int columna = ladrillo % 10;
-                    Vector2 sitio = new Vector2(22f + 44f * columna + 20f, 40f + 16f * fila + 6f);
+                // Cada trozo va a su ladrillo y crece. Cada columna sale un poco después.
+                // Multiplicar por 7 reparte los trozos: los vecinos no van a ladrillos vecinos.
+                int ladrillo = (i * 7) % Ladrillos;
+                int fila = ladrillo / 10;
+                int columna = ladrillo % 10;
+                Vector2 sitio = new Vector2(22f + 44f * columna + 20f, 40f + 16f * fila + 6f);
 
-                    float crecer = Suave((t - 5f - (i % 10) * 0.08f) / 1.4f);
-                    donde = Vector2.Lerp(donde, sitio, crecer);
-                    trozos[i].color = Color.Lerp(Crema, Filas[fila], crecer);
-                    Colocar(trozos[i].transform, donde.x, donde.y, Mathf.Lerp(4f, 40f, crecer), Mathf.Lerp(2f, 12f, crecer));
-                }
+                float crecer = Suave((t - 5f - (i % 10) * 0.08f) / 1.4f);
+                donde = Vector2.Lerp(donde, sitio, crecer);
+                trozos[i].color = Color.Lerp(Crema, Filas[fila], crecer);
+                Colocar(trozos[i].transform, donde.x, donde.y, Mathf.Lerp(4f, 40f, crecer), Mathf.Lerp(2f, 12f, crecer));
             }
 
             // 4. Tu pala gira en arco hasta quedar tumbada abajo (de 3,4 a 5).

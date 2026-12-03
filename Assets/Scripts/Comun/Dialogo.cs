@@ -34,6 +34,22 @@ public class Dialogo : MonoBehaviour
         caja.SetActive(false);
     }
 
+    // Pone el texto del virus arriba del todo, centrado, y le deja partir la
+    // frase en varias líneas si no cabe en "ancho". Lo usa Reino, donde la
+    // frase es larga y el jefe ocupa el centro de la pantalla. "bajada" son
+    // los píxeles que deja libres por arriba (en la pelea final, para no
+    // tapar los ladrillos de las fases).
+    public void VirusArriba(float ancho, float bajada = 6f)
+    {
+        RectTransform rt = textoVirus.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);  // Arriba, en el centro.
+        rt.pivot = new Vector2(0.5f, 1f);                     // Se coloca por su borde de arriba.
+        rt.anchoredPosition = new Vector2(0f, -bajada);
+        rt.sizeDelta = new Vector2(ancho, 40f);
+        textoVirus.horizontalOverflow = HorizontalWrapMode.Wrap;  // Salta de línea al llegar al borde.
+        textoVirus.verticalOverflow = VerticalWrapMode.Overflow;
+    }
+
     // El virus escribe su frase con un cursor "_" detrás. No se puede saltar:
     // el virus habla cuando quiere.
     public IEnumerator Virus(string frase)

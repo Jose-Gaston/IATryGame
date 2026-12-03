@@ -735,8 +735,7 @@ MonoBehaviour:
   poster: {fileID: 21300000, guid: 1835db04cee143b4eaaf9487de006b39, type: 3}
   estanteria: {fileID: 21300000, guid: 046b32b4cbcb4c54eb46e643e6eefd1b, type: 3}
   fraseFamiliar: "> \xBFTe resulta familiar este sitio?"
-  frasePng: "> He encontrado esto por tu ordenador.\n> \xBFPor qu\xE9 guardas PNG de cosas? \xBFEst\xE1s bien?"
-  xFrasePng: 200
+  frasePng: "> Me he encontrado estos PNG por tu ordenador.\n> \xBFPor qu\xE9 los guardas?"
   xBug: 1060
   distanciaBorrado: 120
   rebotePinguino: 470

@@ -32,6 +32,9 @@ public class Muro : MonoBehaviour
     [Tooltip("El icono de doble bola que cae (un prefab o un objeto escondido).")]
     [SerializeField] private PowerUpMuro iconoPowerUp;
 
+    [Tooltip("Cuántos ladrillos de cada fila llevan power-up.")]
+    [SerializeField] private int porFila = 2;
+
     [Tooltip("El dibujo blanco de 4 x 4, para las marcas de los ladrillos.")]
     [SerializeField] private Sprite cuadrado;
 
@@ -78,6 +81,12 @@ public class Muro : MonoBehaviour
 
     private IEnumerator Start()
     {
+        // En el reto del jefe final solo queda una fila: la de más abajo.
+        if (Reto.En(2))
+        {
+            DejarUnaFila();
+        }
+
         // Recorremos los hijos de "ladrillos" y apuntamos los que están activos.
         foreach (Transform ladrillo in ladrillos)
         {
@@ -102,7 +111,28 @@ public class Muro : MonoBehaviour
         yield return Sacar();
     }
 
-    // Elige un ladrillo al azar de cada fila para que lleve un power-up,
+    // Esconde todos los ladrillos menos los de la fila de más abajo (la que
+    // tiene la "y" más pequeña). Los escondidos no cuentan para nada.
+    private void DejarUnaFila()
+    {
+        float abajo = float.MaxValue;
+        foreach (Transform l in ladrillos)
+        {
+            if (l.gameObject.activeSelf)
+            {
+                abajo = Mathf.Min(abajo, l.position.y);
+            }
+        }
+        foreach (Transform l in ladrillos)
+        {
+            if (l.position.y > abajo + 1f)
+            {
+                l.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    // Elige "porFila" ladrillos al azar de cada fila para que lleven power-up,
     // y le pone dos puntitos para que sepas que tiene algo dentro.
     private void RepartirPowerUps()
     {
@@ -124,10 +154,17 @@ public class Muro : MonoBehaviour
         // partida, el power-up nunca está en el mismo sitio.
         foreach (List<Transform> fila in filas.Values)
         {
-            Transform elegido = fila[Random.Range(0, fila.Count)];
-            conPowerUp.Add(elegido);
-            Marcar(elegido, -3.5f);
-            Marcar(elegido, 3.5f);
+            // Elegimos "porFila" ladrillos distintos: sacamos uno al azar de
+            // la lista cada vez, así no puede salir el mismo dos veces.
+            for (int k = 0; k < porFila && fila.Count > 0; k++)
+            {
+                int i = Random.Range(0, fila.Count);
+                Transform elegido = fila[i];
+                fila.RemoveAt(i);
+                conPowerUp.Add(elegido);
+                Marcar(elegido, -3.5f);
+                Marcar(elegido, 3.5f);
+            }
         }
     }
 
@@ -219,6 +256,13 @@ public class Muro : MonoBehaviour
             Destroy(icono.gameObject);
         }
         cayendo.Clear();
+
+        // En el reto, no hay nave: vuelves a la pelea final.
+        if (Reto.En(2))
+        {
+            Reto.Ganar();
+            return;
+        }
 
         if (final != null)
         {

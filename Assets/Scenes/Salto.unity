@@ -385,6 +385,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 79f8711aef1d033449dbe8450313e7ac, type: 3}
   - {fileID: 21300000, guid: 88ed26996a266a14a880373f4d91b501, type: 3}
   perla: {fileID: 21300000, guid: a5e4d41af36151248b9c72732193f11d, type: 3}
+  brincador:
+  - {fileID: 21300000, guid: 0571b5394af444afa3fa5460c70717a5, type: 3}
+  - {fileID: 21300000, guid: c4770adde7d742e3b42e2855e186c0e9, type: 3}
   casa: {fileID: 21300000, guid: 759641640bc987241b855da4d532e91a, type: 3}
   nube: {fileID: 21300000, guid: ad48d271c534b5b468396bc238ef0f77, type: 3}
   islaLejana: {fileID: 21300000, guid: db3a6b97fbb10bd4e8b2c527546708de, type: 3}
