@@ -68,9 +68,13 @@ public class Reino : MonoBehaviour
     [SerializeField] private Sprite marcaPiedra;
     [SerializeField] private Sprite piedra;
 
+    [Header("Secreto: el pez del estanque")]
+    [Tooltip("El pez escondido en el estanque de la sala 1 (sin brillo: es secreto).")]
+    [SerializeField] private Sprite pez;
+    [Tooltip("Lo que te da el pingüino por el pez (una sola vez para siempre).")]
+    [SerializeField] private int premioPez = 500;
+
     [Header("Interfaz")]
-    [SerializeField] private Sprite corazon;
-    [SerializeField] private Sprite corazonVacio;
     [SerializeField] private Sprite[] moneda = new Sprite[4];
 
     [Header("Frases")]
@@ -81,11 +85,13 @@ public class Reino : MonoBehaviour
     [TextArea] [SerializeField] private string fraseSinEspada =
         "¿Dónde vas, tronqui? ¡Pilla la espada con ESPACIO!";
     [TextArea] [SerializeField] private string fraseEspada = "¡Epa! ¡Siento el poder!";
+    [TextArea] [SerializeField] private string fraseUsaEspada = "¡Dale con ESPACIO para usarla!";
+    [TextArea] [SerializeField] private string frasePez = "Gracias colega, toma esto";
     [TextArea] [SerializeField] private string fraseVirus =
         "Esta es la última prueba. Si la superas, te las verás conmigo, y te aseguro que no quieres eso.";
     [TextArea] [SerializeField] private string fraseProtagonista = "¿Pero tengo algún tipo de opción?";
 
-    [SerializeField] private string escenaSiguiente = "Jefe";
+    [SerializeField] private string escenaSiguiente = "08_Jefe";
 
     [Header("Enemigos")]
     [Tooltip("Si ningún enemigo te persigue, cada cuántos segundos (mín. y máx.) uno te elige.")]
@@ -112,10 +118,8 @@ public class Reino : MonoBehaviour
     private Camera camara;
     private SpriteRenderer fondo;
     private SpriteRenderer fundido;
-    private SpriteRenderer[] vidas;
     private Bocadillo bocadillo;
     private Vector2 entrada;           // Dónde apareces en esta sala (para volver si te vencen).
-    private int cogidas;
     private float elegir, salto, fantasma, temblor;
     private bool cambiando;
 
@@ -124,6 +128,10 @@ public class Reino : MonoBehaviour
     private Caja salidaCerrada;
     private SpriteRenderer dibujoPinguino;
     private bool pinguinoHablo;
+    private float avisoUsar;           // Segundos que le quedan al consejo de "dale con ESPACIO".
+    private float avisoPez;            // Segundos que le quedan al "gracias" por el pez.
+    private SpriteRenderer dibujoPez;  // El pez en el agua (null si ya lo has cogido).
+    private bool llevasPez;            // ¿Lo llevas encima para dárselo al pingüino?
     private float avisoSalida;         // Segundos que le quedan al aviso de "pilla la espada".
     // Sala 3
     private SpriteRenderer dibujoPuerta, dibujoLlave;
@@ -159,13 +167,8 @@ public class Reino : MonoBehaviour
         fundido.transform.localScale = new Vector3(484f / 4f, 274f / 4f, 1f);
         fundido.transform.localPosition = new Vector3(0f, 0f, 10f);
 
-        // Corazones arriba a la izquierda.
-        vidas = new SpriteRenderer[jugador.VidasMaximas];
-        for (int i = 0; i < vidas.Length; i++)
-        {
-            vidas[i] = Piezas.Crear(corazon, Color.white, 400, camara.transform, "Corazon");
-            vidas[i].transform.localPosition = new Vector3(-240f + 8f + 3.5f + i * 9f, 135f - 8f - 3f, 10f);
-        }
+        // Los corazones, arriba a la izquierda, los dibuja AvisoVidas (como en
+        // todos los mundos). Debajo va el contador de monedas.
         SpriteRenderer icono = Piezas.Crear(moneda[0], Color.white, 400, camara.transform, "IconoMoneda");
         icono.transform.localPosition = new Vector3(-240f + 8f + 3f, 135f - 18f - 4f, 10f);
 
@@ -287,6 +290,13 @@ public class Reino : MonoBehaviour
         Vector2 centroPinguino = Img(291f, 128f);
         dibujoPinguino = Dibujo(pinguino, centroPinguino, Orden(Img(0f, 146f).y), "Pinguino");
 
+        // El pez secreto, quieto en el estanque. Sin brillo ni nada: si no lo
+        // buscas, no lo ves. Solo una vez para siempre (PlayerPrefs).
+        if (pez != null && !llevasPez && PlayerPrefs.GetInt(ClavePez, 0) == 0)
+        {
+            dibujoPez = Dibujo(pez, Img(400.5f, 220.5f), Orden(Img(0f, 199f).y), "Pez");
+        }
+
         // La espada clavada: su punta queda dentro de la piedra.
         if (!jugador.TieneEspada)
         {
@@ -384,7 +394,7 @@ public class Reino : MonoBehaviour
             {
                 Trocitos(m.Posicion + new Vector2(0f, 6f), MonedaReino.ColorBrillo, 4);
                 m.Coger();
-                cogidas++;
+                Progreso.SumarMoneda();   // Se guardan para siempre.
                 EscribirContador();
             }
         }
@@ -447,8 +457,41 @@ public class Reino : MonoBehaviour
             avisoSalida -= Time.deltaTime;
         }
 
+        if (avisoUsar > 0f) avisoUsar -= Time.deltaTime;
+        if (avisoPez > 0f) avisoPez -= Time.deltaTime;
+
+        // ¿Estás en la orilla, junto al pez, y pulsas? Lo pescas.
+        if (dibujoPez != null && jugador.Pulso && Vector2.Distance(yo, Img(400f, 220f)) < 44f)
+        {
+            Trocitos(dibujoPez.transform.position, new Color32(255, 154, 60, 255), 6);
+            Destroy(dibujoPez.gameObject);
+            dibujoPez = null;
+            llevasPez = true;
+        }
+
         float aPinguino = Vector2.Distance(yo, Img(291f, 140f));
-        if (avisoSalida > 0f)
+
+        // ¿Le llevas el pez al pingüino? Te lo cambia por un buen puñado de monedas.
+        if (llevasPez && aPinguino < 45f)
+        {
+            llevasPez = false;
+            PlayerPrefs.SetInt(ClavePez, 1);
+            PlayerPrefs.Save();
+            Progreso.SumarMonedas(premioPez);   // Un regalo fijo: no depende de la dificultad.
+            EscribirContador();
+            avisoPez = 4f;
+            StartCoroutine(TextoFlotante("+" + premioPez + "gold", yo + new Vector2(0f, 18f)));
+        }
+
+        if (avisoPez > 0f)
+        {
+            bocadillo.Decir(frasePez, Img(291f, 104f));
+        }
+        else if (avisoUsar > 0f)
+        {
+            bocadillo.Decir(fraseUsaEspada, Img(291f, 104f));
+        }
+        else if (avisoSalida > 0f)
         {
             bocadillo.Decir(fraseSinEspada, Img(291f, 104f));
         }
@@ -494,6 +537,39 @@ public class Reino : MonoBehaviour
         Solidos.Remove(salidaCerrada);
         yield return dialogo.Protagonista(fraseEspada);
         jugador.Controlable = true;
+
+        // El pingüino te explica cómo se usa (y en el móvil se ilumina el botón).
+        avisoUsar = 5f;
+        ControlesMovil.Resaltar(ControlesMovil.Boton.Ataque, 5f);
+    }
+
+    private const string ClavePez = "PezPinguino";
+
+    // Un texto que sube un poco y se desvanece (el "+500gold" encima de ti).
+    private IEnumerator TextoFlotante(string que, Vector2 donde)
+    {
+        GameObject o = new GameObject("TextoFlotante");
+        o.transform.SetParent(contador.transform.parent, false);
+        Text t = o.AddComponent<Text>();
+        t.font = contador.font;
+        t.fontSize = contador.fontSize;
+        t.color = new Color32(255, 226, 122, 255);
+        t.alignment = TextAnchor.MiddleCenter;
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        t.text = que;
+        Shadow sombra = o.AddComponent<Shadow>();
+        sombra.effectColor = new Color(0f, 0f, 0f, 0.8f);
+        sombra.effectDistance = new Vector2(1f, -1f);
+        RectTransform rt = t.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);   // (0,0) en el centro, como el mundo.
+        rt.sizeDelta = new Vector2(120f, 14f);
+        for (float k = 0f; k < 2f; k += Time.deltaTime)
+        {
+            rt.anchoredPosition = new Vector2(Mathf.Round(donde.x), Mathf.Round(donde.y + 12f * k));
+            t.color = new Color(t.color.r, t.color.g, t.color.b, k < 1.4f ? 1f : 1f - (k - 1.4f) / 0.6f);
+            yield return null;
+        }
+        Destroy(o);
     }
 
     private void VigilarSala2()
@@ -709,37 +785,6 @@ public class Reino : MonoBehaviour
         monedas.Add(m);
     }
 
-    public void ActualizarCorazones()
-    {
-        for (int i = 0; i < vidas.Length; i++)
-        {
-            vidas[i].sprite = i < jugador.Vidas ? corazon : corazonVacio;
-        }
-    }
-
-    // Te han quitado todos los corazones: vuelves a empezar la sala.
-    public void Vencido()
-    {
-        StartCoroutine(VolverAEmpezar());
-    }
-
-    private IEnumerator VolverAEmpezar()
-    {
-        cambiando = true;
-        jugador.Controlable = false;
-        yield return new WaitForSeconds(0.6f);
-        yield return Fundir(0f, 1f, 0.5f);
-        jugador.Curar();
-        ActualizarCorazones();
-        CargarSala(Sala, entrada);
-        yield return Fundir(1f, 0f, 0.5f);
-        cambiando = false;
-        if (Sala != 4)
-        {
-            jugador.Controlable = true;
-        }
-    }
-
     // El gólem ha caído.
     public void JefeVencido()
     {
@@ -800,7 +845,7 @@ public class Reino : MonoBehaviour
 
     private void EscribirContador()
     {
-        contador.text = "x" + cogidas;
+        contador.text = "x" + Progreso.Monedas;   // Todas las que llevas en el juego.
     }
 
     private IEnumerator Fundir(float desde, float hasta, float segundos)

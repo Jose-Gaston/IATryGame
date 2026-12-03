@@ -2,6 +2,7 @@ using System.Collections;              // IEnumerator
 using System.Collections.Generic;      // List
 using UnityEngine;                     // Lo básico de Unity
 using UnityEngine.SceneManagement;     // SceneManager
+using UnityEngine.UI;                  // Text, para el HP UP
 
 // Salto, nivel 1: las islas flotantes. Es el nivel sin bugs, el que sirve
 // para aprender a saltar. Al empezar el protagonista dice su frase y al
@@ -23,13 +24,30 @@ public class NivelIslas : NivelSalto
     [SerializeField] private Sprite islaLejana;
     [SerializeField] private Sprite cristal;
 
-    [SerializeField] private string escenaSiguiente = "Salto2";
+    [Header("El mapache secreto")]
+    [Tooltip("Escondido a la izquierda del principio. Te regala una vida (en fácil y medio).")]
+    [SerializeField] private Sprite[] mapache = new Sprite[2];
+    [TextArea] [SerializeField] private string fraseMapache =
+        "Mapache: Oye, aquí premiamos la curiosidad. Tú le sabes. Toma esto.";
+    [TextArea] [SerializeField] private string fraseMapacheDificil =
+        "Mapache: Hermano, has elegido difícil. Sigue con eso a tope, aquí no hay vidas para ti. ¡A llorar a la llorería!";
+    [TextArea] [SerializeField] private string fraseMapacheOtraVez =
+        "Mapache: Ya te di lo mío. ¡Venga, que te esperan!";
+
+    [SerializeField] private string escenaSiguiente = "06_Salto2";
     [TextArea] [SerializeField] private string frase =
         "Empiezo a sentirme cómodo con esto, le voy pillando el gusto.";
 
     private const float Suelo = DibujoSalto.SueloY;
     private float puertaX;
     private bool entrando;
+
+    // El rincón secreto: a la izquierda del todo, fuera de la primera pantalla.
+    private const float MapacheX = -500f;
+    private const float FinSecreto = -560f;
+    private SpriteRenderer dibujoMapache;
+    private bool mapacheHablado;
+    private float relojMapache;
 
     // --- El reto del jefe final (Reto.En(5)): el suelo se borra detrás de
     // ti, más deprisa que en el nivel 2, y las plataformas se vuelven
@@ -55,6 +73,32 @@ public class NivelIslas : NivelSalto
     {
         // --- El suelo: islas grandes separadas por agujeros.
         Suelo1(DibujoSalto.PrimeraIslaIzquierda, DibujoSalto.PrimeraIslaDerecha);
+
+        // --- A la izquierda del principio no te caes: el suelo sigue un
+        // poco (fuera de la primera pantalla) hasta una pared invisible. Ahí
+        // está escondido el mapache. En el reto no hay rincón: solo la pared.
+        if (Reto.En(5))
+        {
+            Caja(new Vector2(DibujoSalto.PrimeraIslaIzquierda + 5f, 0f), new Vector2(10f, 400f));
+        }
+        else
+        {
+            Suelo1(FinSecreto, DibujoSalto.PrimeraIslaIzquierda + 2f);
+            Caja(new Vector2(FinSecreto - 10f, 0f), new Vector2(20f, 400f));
+            extraIzquierda = limiteIzquierdo - FinSecreto;   // La cámara llega justo hasta la pared.
+            if (mapache.Length == 2 && mapache[0] != null)
+            {
+                dibujoMapache = Decorado(mapache[0], new Vector2(MapacheX, Suelo), 3);
+            }
+
+            // Monedas de tutorial en la primera pantalla: un arco para que
+            // se vea que hay que saltar.
+            float[] arco = { 12f, 24f, 32f, 36f, 32f, 24f, 12f };
+            for (int i = 0; i < arco.Length; i++)
+            {
+                PonerMoneda(new Vector2(140f + i * 12f, Suelo + arco[i]));
+            }
+        }
         Suelo1(528f, 900f);
         Suelo1(948f, 1400f);
         // Sobre el gran agujero, tres islitas.
@@ -80,13 +124,13 @@ public class NivelIslas : NivelSalto
         // --- Plataformas flotantes.
         Islita(610f, 658f, Suelo + 45f);
         Islita(700f, 760f, Suelo + 72f);
-        Islita(1050f, 1110f, Suelo + 50f);
+        Islita(1050f, 1110f, Suelo + 40f);   // Más baja: a 50 no se llegaba.
 
         // --- Monedas.
         Fila(560f, Suelo + 12f, 4);
         Fila(616f, Suelo + 58f, 4);
         Fila(712f, Suelo + 84f, 4);
-        Fila(1062f, Suelo + 62f, 5);
+        Fila(1062f, Suelo + 52f, 5);
         Fila(1446f, Suelo + 44f, 3);
         Fila(1536f, Suelo + 74f, 3);
         Fila(1626f, Suelo + 44f, 3);
@@ -240,12 +284,73 @@ public class NivelIslas : NivelSalto
 
     protected override void Vigilar()
     {
+        // ¿Has encontrado al mapache?
+        if (dibujoMapache != null)
+        {
+            relojMapache += Time.deltaTime;
+            dibujoMapache.sprite = mapache[relojMapache % 3f > 2.8f ? 1 : 0];   // Parpadea de vez en cuando.
+            if (!mapacheHablado && Mathf.Abs(jugador.Posicion.x - MapacheX) < 36f)
+            {
+                mapacheHablado = true;
+                StartCoroutine(HablarMapache());
+                return;
+            }
+        }
+
         // ¿Has llegado a la puerta de casa?
         if (!entrando && jugador.EnSuelo && Mathf.Abs(jugador.Posicion.x - puertaX) < 6f)
         {
             entrando = true;
             StartCoroutine(Entrar());
         }
+    }
+
+    // El mapache te da una vida (una vez por partida, en fácil y medio).
+    private IEnumerator HablarMapache()
+    {
+        jugador.Controlable = false;
+        if (Vidas.Modo == Dificultad.Dificil || Vidas.Modo == Dificultad.Infierno)
+        {
+            yield return dialogo.Protagonista(fraseMapacheDificil);
+        }
+        else if (Progreso.MapacheVisto)
+        {
+            yield return dialogo.Protagonista(fraseMapacheOtraVez);
+        }
+        else
+        {
+            yield return dialogo.Protagonista(fraseMapache);
+            Progreso.MapacheVisto = true;
+            Vidas.Ganar();
+            Trocitos(new Vector2(MapacheX, Suelo + 20f), new Color32(232, 88, 74, 255), 8);
+            StartCoroutine(HpUp());
+        }
+        jugador.Controlable = true;
+    }
+
+    // "HP UP" en rojo que sube desde tu cabeza y se desvanece: así se ve
+    // bien que te ha dado una vida. Es una copia del contador de monedas
+    // (mismo tipo de letra), cambiada de texto y de color.
+    private IEnumerator HpUp()
+    {
+        Text t = Instantiate(contador, contador.transform.parent);
+        t.gameObject.SetActive(true);
+        t.text = Idioma.T("HP UP");
+        t.alignment = TextAnchor.MiddleCenter;
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        Color rojo = new Color32(232, 88, 74, 255);
+        Camera cam = Camera.main;
+        for (float s = 0f; s < 1.6f; s += Time.deltaTime)
+        {
+            // WorldToScreenPoint pasa un punto del mundo a la pantalla (el
+            // lienzo de la interfaz se coloca en píxeles de pantalla).
+            Vector2 encima = jugador.Posicion + new Vector2(0f, 18f + Mathf.Round(s * 14f));
+            t.rectTransform.position = cam.WorldToScreenPoint(encima);
+            rojo.a = s < 1f ? 1f : 1f - (s - 1f) / 0.6f;
+            t.color = rojo;
+            yield return null;
+        }
+        Destroy(t.gameObject);
     }
 
     private IEnumerator Entrar()

@@ -60,6 +60,10 @@ public class NivelCuarto : NivelSalto
         Mesa(1048f, 1700f);
         Mesa(1748f, 2800f);
 
+        // Una pared invisible al principio: si vas a la izquierda, no te caes
+        // de la mesa (no pasa nada, simplemente no puedes seguir).
+        Caja(new Vector2(limiteIzquierdo - 5f, 0f), new Vector2(10f, 400f));
+
         // --- Primera mesa (antes del bug).
         Libros(140f, new[] { 44f, 40f, 46f }, new[] { "#c45a4a", "#5a86a0", "#6f9a5a" });
         Taza(420f);
@@ -92,7 +96,7 @@ public class NivelCuarto : NivelSalto
 
         Fila(1306f, Suelo + 64f, 4);
         Fila(1426f, Suelo + 50f, 5);
-        Fila(1560f, Suelo + 12f, 4);
+        Fila(1560f, Suelo + 12f, 3);   // 3: la cuarta quedaba dentro de la taza.
         Fila(1866f, Suelo + 50f, 5);
         Fila(2000f, Suelo + 12f, 4);
         Fila(2246f, Suelo + 104f, 4);
@@ -231,6 +235,10 @@ public class NivelCuarto : NivelSalto
         yield return Fundir(1f, 0f, 0.8f);
         if (dialogo != null)
         {
+            // El texto del virus, arriba del todo y partido en líneas: así no
+            // se mezcla con la caja ni con los muebles de la habitación.
+            dialogo.VirusArriba(300f, 4f);
+
             // Las dos frases seguidas mientras miras la habitación. NivelSalto
             // no te deja moverte hasta que acaba esta corrutina.
             yield return new WaitForSeconds(0.4f);
@@ -350,6 +358,6 @@ public class NivelCuarto : NivelSalto
         }
         // Fundido a negro y a Reino: allí sales por otro tubo.
         yield return Fundir(0f, 1f, 0.6f);
-        UnityEngine.SceneManagement.SceneManager.LoadScene("Reino");
+        UnityEngine.SceneManagement.SceneManager.LoadScene("07_Reino");
     }
 }

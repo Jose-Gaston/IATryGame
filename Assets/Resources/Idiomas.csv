@@ -1,0 +1,383 @@
+id;donde;es;ca;en;sv
+T001;00_Intro.unity;¿Quieres saltar la intro?;Vols saltar-te la intro?;Want to skip the intro?;Vill du hoppa över introt?
+T002;00_Intro.unity;caballo.png;cavall.png;horse.png;häst.png
+T003;00_Intro.unity;yate.png;iot.png;yacht.png;lyxjakt.png
+T004;00_Intro.unity;lingote.png;lingot.png;gold_bar.png;guldtacka.png
+T005;00_Intro.unity;zapatos.png;sabates.png;shoes.png;skor.png
+T006;00_Intro.unity;Mensaje nuevo;Missatge nou;New message;Nytt meddelande
+T007;00_Intro.unity;Mis compras (18);Les meves compres (18);My purchases (18);Mina köp (18)
+T008;00_Intro.unity;moto.png;moto.png;motorbike.png;motorcykel.png
+T009;00_Intro.unity;COMPRAR;COMPRAR;BUY;KÖP
+T010;00_Intro.unity;guitarra.png;guitarra.png;guitar.png;gitarr.png
+T011;00_Intro.unity;isla.png;illa.png;island.png;ö.png
+T012;00_Intro.unity;ABRIR;OBRIR;OPEN;ÖPPNA
+T013;00_Intro.unity;reloj.png;rellotge.png;watch.png;klocka.png
+T014;00_Intro.unity;Sí;Sí;Yes;Ja
+T015;00_Intro.unity;pizza.png;pizza.png;pizza.png;pizza.png
+T016;00_Intro.unity;gato.png;gat.png;cat.png;katt.png
+T017;00_Intro.unity;sofá.png;sofà.png;sofa.png;soffa.png
+T018;00_Intro.unity;anillo.png;anell.png;ring.png;ring.png
+T019;00_Intro.unity;diamante.png;diamant.png;diamond.png;diamant.png
+T020;00_Intro.unity;No;No;No;Nej
+T021;00_Intro.unity;casa.png;casa.png;house.png;hus.png
+T022;00_Intro.unity;robot.png;robot.png;robot.png;robot.png
+T023;00_Intro.unity;espada.png;espasa.png;sword.png;svärd.png
+T024;00_Intro.unity;"¡Menudo ofertón! 
+¡Un caballo de madera que nunca utilizaré por solo 0,99!
+¿A quién no le va a gustaaaa?";"Quina ofertassa!
+Un cavall de fusta que no faré servir mai per només 0,99!
+A qui no li agradariaaaaa?";"What a bargain!
+A wooden horse I'll never use for just 0.99!
+Who wouldn't loooooove that?";"Vilket kap!
+En trähäst som jag aldrig kommer att använda för bara 0,99!
+Vem skulle inte gillaaaaa?"
+T025;00_Intro.unity;"¿Abrirlo?
+No me fastidies, acabo de comprar un PNG de un caballo... :/";"Obrir-lo?
+No fotis, si acabo de comprar un PNG d'un cavall... :/";"Open it?
+You've got to be kidding. I just bought a PNG of a horse... :/";"Öppna den?
+Men kom igen, jag har ju precis köpt en PNG-bild på en häst... :/"
+T026;00_Intro.unity;Otra vez...;Un altre cop...;Again...;Igen...
+T027;00_Intro.unity;Ya van 18... De los errores se aprende, imagino...;Ja en van 18... Dels errors se n'aprèn, suposo...;That's 18 already... You learn from your mistakes, I guess...;Där var det 18... Man lär sig av sina misstag, antar jag...
+T028;00_Intro.unity;Otra vez la tarjeta gráfica tocando las narices...;Un altre cop la targeta gràfica tocant els nassos...;The graphics card being a pain again...;Grafikkortet som krånglar igen...
+T029;00_Intro.unity;"Buah, qué de polvo... Parece que viva un gato aquí.
+Vamos a ver si veo algo raro...";"Uau, quanta pols... Sembla que aquí hi visqui un gat.
+A veure si veig alguna cosa estranya...";"Whoa, that's a lot of dust... Looks like a cat lives here.
+Let's see if I can spot anything weird...";"Oj, vad dammigt... Det ser ut som om det bor en katt här.
+Vi får se om jag hittar något konstigt..."
+T030;00_Intro.unity;> Bienvenido a mi mundo.;> Benvingut al meu món.;> Welcome to my world.;> Välkommen till min värld.
+T031;00_Intro.unity;"¡Soy un palo! ¡¡¡Un palo!!!
+Qué fácil la operación bikini este año.";"Soc un pal! UN PAL!!!
+Quina operació biquini més fàcil, aquest any.";"I'm a stick! A STICK!!!
+So much for needing a beach-body diet this year.";"Jag är en pinne! EN PINNE!!!
+Bantningen är över!"
+T032;00_Intro.unity;coche.png;cotxe.png;car.png;bil.png
+T033;00_Intro.unity;"Tu caballo ha sido comprado.
+¿Quieres abrirlo?";"El teu cavall s'ha comprat.
+Vols obrir-lo?";"Your horse has been purchased.
+Would you like to open it?";"Din häst har köpts.
+Vill du öppna den?"
+T034;00_Intro.unity;tele.png;televisor.png;TV.png;TV.png
+T035;02_Muro.unity;"> Te estás acercando demasiado...
+> A ver qué tal se te da esto.";"> T'hi estàs acostant massa...
+> A veure com te'n surts, amb això.";"> You're getting a little too close...
+> Let's see how you handle this.";"> Du kommer lite för nära...
+> Vi får se hur du klarar det här."
+T036;02_Muro.unity;"¿Alas?
+No recuerdo haber tomado ninguna bebida energética hoy.";"Ales?
+No recordo haver pres cap beguda energètica avui.";"Wings?
+I don't remember having an energy drink today.";"Vingar?
+Jag minns inte att jag drack någon energidryck i dag."
+T037;03_Enjambre.unity;"> No está mal.
+> Vamos a ver si te gustan mis cambios.";"> No està malament.
+> A veure si t'agraden els meus canvis.";"> Not bad.
+> Let's see how you like my changes.";"> Inte illa.
+> Vi får se vad du tycker om mina ändringar."
+T038;03_Enjambre.unity;> Basta de bichitos;> Prou bestioletes;> Enough with the little bugs;> Nu räcker det med småkryp
+T039;03_Enjambre.unity;¿Pero qué es esto? ¿Qué hago aquí? ¿Cuándo va a acabar esto?;Però què és això? Què hi faig, aquí? Quan s'acabarà tot això?;What is this? What am I doing here? When will this all be over?;Men vad är det här? Vad gör jag här? När ska det här ta slut?
+T040;04_Laberinto.unity;"> Un minuto.
+> Les he enseñado a saltar. Atento al verde.";"> Un minut.
+> Els he ensenyat a saltar. Para atenció al verd.";"> One minute.
+> I've taught them to jump. Watch the green one.";"> En minut.
+> Jag har lärt dem att hoppa. Håll koll på den gröna."
+T041;05_Salto.unity;Mapache: Oye, aquí premiamos la curiosidad. Tú le sabes. Toma esto.;Mapache: Ei, aquí premiem la curiositat. Tu en saps. Té, agafa això.;Raccoon: Hey, curiosity is rewarded around here. You know your stuff. Here, take this.;Tvättbjörnen: Här belönar vi nyfikenhet. Du kan din grej. Varsågod!
+T042;05_Salto.unity;Mapache: Hermano, has elegido difícil. Sigue con eso a tope, aquí no hay vidas para ti. ¡A llorar a la llorería!;Mapache: Germà, has triat el difícil. Continua així de valent: aquí no tens vides extra. A plorar a una altra banda!;Raccoon: Bro, you picked Hard Mode. Keep it up! No extra lives for you here. Go cry somewhere else!;Tvättbjörnen: Brorsan, du valde svårt. Kör hårt - här får du inga extraliv. Gå och gråt någon annanstans!
+T043;05_Salto.unity;Mapache: Ya te di lo mío. ¡Venga, que te esperan!;Mapache: Ja t'he donat el meu. Au, que t'esperen!;Raccoon: I've given you my share. Now get going, they're waiting!;Tvättbjörnen: Du har fått ditt av mig. Stick iväg nu, de väntar!
+T044;05_Salto.unity;Empiezo a sentirme cómodo con esto, le voy pillando el gusto.;Començo a sentir-m'hi còmode, ja li vaig agafant el gust.;I'm starting to feel comfortable with this. I'm getting the hang of it.;Jag börjar känna mig bekväm med det här. Jag börjar få kläm på det.
+T045;06_Salto2.unity;> ¿Te resulta familiar este sitio?;> Et sona aquest lloc?;> Does this place look familiar?;> Känner du igen den här platsen?
+T046;06_Salto2.unity;"> Me he encontrado estos PNG por tu ordenador.
+> ¿Por qué los guardas?";"> He trobat aquests PNG al teu ordinador.
+> Per què els guardes?";"> I found these PNGs on your computer.
+> Why do you keep them?";"> Jag hittade de här PNG-filerna på din dator.
+> Varför sparar du dem?"
+T047;07_Reino.unity;No me preguntes qué hago aquí, yo tampoco lo sé. ¿Has visto esa espada? ¡Está guapa!;"No em preguntis què hi faig, aquí; jo tampoc no ho sé. Has vist aquella espasa? És xula!";Don't ask me what I'm doing here. I have no idea either. Have you seen that sword? It's cool!;Fråga inte vad jag gör här, jag vet inte heller. Såg du svärdet? Snyggt!
+T048;07_Reino.unity;Oye, ¿no tendrás un pescaíto por ahí para mí que te sobre, no?;Ei, no tindràs pas algun peixet que et sobri per aquí, oi?;Hey, you wouldn't happen to have a little fish to spare, would you?;Du, råkar du ha en liten fisk över till mig?
+T049;07_Reino.unity;¡Epa! ¡Siento el poder!;Ep! Sento el poder!;Whoa! I can feel the power!;Oj! Jag känner kraften!
+T050;07_Reino.unity;Esta es la última prueba. Si la superas, te las verás conmigo, y te aseguro que no quieres eso.;Aquesta és l'última prova. Si la superes, te les hauràs amb mi, i t'asseguro que no és el que vols.;This is the final test. If you pass it, you'll face me - and trust me, you don't want that.;Det här är det sista provet. Klarar du det får du möta mig, och tro mig, det vill du inte.
+T051;07_Reino.unity;¿Pero tengo algún tipo de opción?;Però és que tinc alguna opció?;But do I even have a choice?;Men har jag ens något val?
+T052;08_Jefe.unity;"> Todo ese conocimiento...
+> ahora es mío.";"> Tot aquest coneixement...
+> ara és meu.";"> All that knowledge...
+> is mine now.";"> All den där kunskapen...
+> är min nu."
+T053;08_Jefe.unity;> Por fin, cara a cara;> Per fi, cara a cara;> At last, face to face;> Äntligen, öga mot öga
+T054;08_Jefe.unity;¿Así que eras tú el que estaba detrás de todo?;Així que eres tu qui hi havia al darrere de tot?;So you were the one behind all this?;Så det var du som låg bakom alltihop?
+T055;08_Jefe.unity;¿Qué eres?;Què ets?;What are you?;Vad är du?
+T056;08_Jefe.unity;> Soy un troyano.;> Soc un troià.;> I'm a Trojan virus.;> Jag är ett trojanskt virus.
+T057;08_Jefe.unity;Me la agarras con la mano.;Me l'agafes amb la mà.;Ah, nice to meet you, I guess!;Ah, trevligt att träffas, antar jag!
+T058;08_Jefe.unity;¡Jajajajajaja!;Hahahahahaha!;-;-
+T059;08_Jefe.unity;> Ahora entiendo lo de los PNG;> Ara entenc això dels PNG;> Now I get the PNG thing;> Nu fattar jag det där med PNG-filerna
+T060;08_Jefe.unity;"> ¿Ves esa bola de ahí arriba?
+> Ni se te ocurra cogerla.";"> Veus aquella bola d'allà dalt?
+> Ni se t'acudeixi agafar-la.";"> See that ball up there?
+> Don't even think about picking it up.";"> Ser du den där bollen där uppe?
+> Kom inte på tanken att ta den."
+T061;08_Jefe.unity;> ¿Ya está? Pues otra vez esta fase.;> Ja està? Doncs un altre cop aquesta fase.;> That's it? Well, back to this level again.;> Var det allt? Då blir det den här banan igen.
+T062;08_Jefe.unity;> ¿Otra vez tú? Empezamos de cero.;> Un altre cop tu? Tornem a començar.;> You again? Back to square one.;> Du igen? Då börjar vi om från början.
+T063;08_Jefe.unity;> ¡No, no, no! ¡Mi caballo!;> No, no, no! El meu cavall!;> No, no, no! My horse!;> Nej, nej, nej! Min häst!
+T064;08_Jefe.unity;"> Espera, espera...
+> ¡Podemos hablarlo!";"> Espera, espera...
+> En podem parlar!";"> Wait, wait...
+> We can talk about this!";"> Vänta, vänta...
+> Vi kan väl prata om det här!"
+T065;08_Jefe.unity;"> Gracias...
+> Te estaré eternamente agradecido.";"> Gràcies...
+> T'estaré eternament agraït.";"> Thank you...
+> I'll be forever grateful.";"> Tack...
+> Jag kommer att vara dig evigt tacksam."
+T066;08_Jefe.unity;¿Agradecido? ¿Por qué...?;Agraït? Per què...?;Grateful? Why...?;Tacksam? Varför...?
+T067;09_Final.unity;Vaya sueño más raro...;Quin somni més estrany...;What a weird dream...;Vilken konstig dröm...
+T068;09_Final.unity;¡Ya voy, ya voy!;Ja vinc, ja vinc!;I'm coming, I'm coming!;Jag kommer, jag kommer!
+T069;09_Final.unity;¿Hola? ... ¿No hay nadie?;Hola? ... Que no hi ha ningú?;Hello? ... Is anyone there?;Hallå? ... Är det ingen här?
+T070;09_Final.unity;Anda... ¡si era de verdad!;Vaja... Si que era de debò!;Huh... It was real after all!;Nämen... Det var på riktigt!
+T071;09_Final.unity;> Gracias...;> Gràcies...;> Thank you...;> Tack...
+T072;09_Final.unity;FIN;FI;THE END;SLUT
+T073;09_Final.unity;"Gracias por jugar :D
+
+Un juego de Josep Maria Wänseth Rodriguez";"Gràcies per jugar :D
+
+Un joc de Josep Maria Wänseth Rodriguez";"Thanks for playing :D
+
+A game by Josep Maria Wänseth Rodriguez";"Tack för att du spelade :D
+
+Ett spel av Josep Maria Wänseth Rodriguez"
+T074;00_Menu.unity;Pony Not Genuine;Pony Not Genuine;Pony Not Genuine;Pony Not Genuine
+T075;AvisoVidas.cs;Puntos:;Punts:;Score:;Poäng:
+T076;AvisoVidas.cs;Ronda;Ronda;Round;Omgång
+T077;AvisoVidas.cs;Récord:;Rècord:;High score:;Rekord:
+T078;ControlesMovil.cs;Saltar;Saltar;Jump;Hoppa
+T079;ControlesMovil.cs;Espada;Espasa;Sword;Svärd
+T080;Minijuegos.cs;Pronto;Aviat;Coming soon;Kommer snart
+T081;Minijuegos.cs;Rebote;Rebot;Bounce;Studs
+T082;Minijuegos.cs;Muro;Mur;Wall;Vägg
+T083;Minijuegos.cs;Enjambre;Eixam;Swarm;Svärm
+T084;Minijuegos.cs;Laberinto;Laberint;Maze;Labyrint
+T085;Minijuegos.cs;Salto;Salt;Jump;Hopp
+T086;Minijuegos.cs;Reino;Regne;Kingdom;Rike
+T087;Pausa.cs;> PAUSA_;> PAUSA_;> PAUSED_;> PAUS_
+T088;Pausa.cs;Continuar;Continuar;Resume;Fortsätt
+T089;Pausa.cs;Controles;Controls;Controls;Kontroller
+T090;Pausa.cs;Opciones;Opcions;Options;Alternativ
+T091;Pausa.cs;Volver al menú;Tornar al menú;Back to menu;Tillbaka till menyn
+T092;Pausa.cs;> CONTROLES:;> CONTROLS:;> CONTROLS:;> KONTROLLER:
+T093;Pausa.cs;Volver;Tornar;Back;Tillbaka
+T094;Pausa.cs;> OPCIONES_;> OPCIONS_;> OPTIONS_;> ALTERNATIV_
+T095;Pausa.cs;Música;Música;Music;Musik
+T096;Pausa.cs;Efectos;Efectes;Effects;Effekter
+T097;Pausa.cs;> ¿VOLVER AL MENÚ?_;> TORNAR AL MENÚ?_;> BACK TO MENU?_;> TILLBAKA TILL MENYN?_
+T098;Pausa.cs;Empezarás este mundo;Aquest món començarà;This world will start;Den här världen börjar
+T099;Pausa.cs;desde el principio.;des del principi.;from the beginning.;om från början.
+T100;Progreso.cs;Palas;Pales;Paddles;Paddlar
+T101;Progreso.cs;Ladrillos;Maons;Bricks;Tegelstenar
+T102;Progreso.cs;Naves;Nàus;Ships;Rymdskepp
+T103;Progreso.cs;Plataformas;Plataformes;Platforms;Plattformar
+T104;Progreso.cs;Aventura;Aventura;Adventure;Äventyr
+T105;Progreso.cs;Jefe final;Cap final;Final boss;Slutboss
+T106;Skins.cs;Común;Comuna;Common;Vanlig
+T107;Skins.cs;Rara;Rara;Rare;Sällsynt
+T108;Skins.cs;Legendaria;Llegendària;Legendary;Legendarisk
+T109;Skins.cs;Especial;Especial;Special;Special
+T110;Skins.cs;Original;Original;Original;Original
+T111;Skins.cs;Pala clásica;Pala clàssica;Classic paddle;Klassisk paddel
+T112;Skins.cs;Borrador;Esborrador;Board eraser;Tavelsudd
+T113;Skins.cs;Bote de ketchup;Pot de quètxup;Ketchup bottle;Ketchupflaska
+T114;Skins.cs;Lápiz;Llapis;Pencil;Penna
+T115;Skins.cs;Baguette;Baguet;Baguette;Baguette
+T116;Skins.cs;Mando de la tele;Comandament del televisor;TV remote;TV-fjärrkontroll
+T117;Skins.cs;Tubo de neón;Tub de neó;Neon tube;Neonrör
+T118;Skins.cs;Cepillo de dientes;Raspall de dents;Toothbrush;Tandborste
+T119;Skins.cs;Tablón;Tauló;Plank;Planka
+T120;Skins.cs;Pala de oro;Pala d'or;Golden paddle;Guldpaddel
+T121;Skins.cs;Hueso;Os;Bone;Ben
+T122;Skins.cs;Teclado;Teclat;Keyboard;Tangentbord
+T123;Skins.cs;Monopatín;Monopatí;Skateboard;Skateboard
+T124;Skins.cs;Plátano;Plàtan;Banana;Banan
+T125;Skins.cs;Tabla de surf;Taula de surf;Surfboard;Surfbräda
+T126;Skins.cs;Perrito caliente;Hot dog;Hot dog;Varmkorv
+T127;Skins.cs;Alfombra voladora;Catifa voladora;Flying carpet;Flygande matta
+T128;Skins.cs;Almohada;Coixí;Pillow;Kudde
+T129;Skins.cs;Escoba de bruja;Escombra de bruixa;Witch's broom;Häxkvast
+T130;Skins.cs;Nave clásica;Nau clàssica;Classic ship;Klassiskt rymdskepp
+T131;Skins.cs;Nave roja;Nau vermella;Red ship;Rött rymdskepp
+T132;Skins.cs;Nave amarilla;Nau groga;Yellow ship;Gult rymdskepp
+T133;Skins.cs;Nave azul;Nau blava;Blue ship;Blått rymdskepp
+T134;Skins.cs;Platillo volante;Plat volador;Flying saucer;Flygande tefat
+T135;Skins.cs;Pato cohete;Ànec coet;Rocket duck;Raketanka
+T136;Skins.cs;Dragón;Drac;Dragon;Drake
+T137;Skins.cs;Zapatilla;Vamba;Sneaker;Gympasko
+T138;Skins.cs;Nave de madera;Nau de fusta;Wooden ship;Träskepp
+T139;Skins.cs;Nave de oro;Nau d'or;Golden ship;Guldskepp
+T140;Skins.cs;Murciélago;Ratpenat;Bat;Fladdermus
+T141;Skins.cs;Pato;Ànec;Duck;Anka
+T142;Skins.cs;Gato;Gat;Cat;Katt
+T143;Skins.cs;Caja de pizza;Capsa de pizza;Pizza box;Pizzakartong
+T144;Skins.cs;Frankenstein;Frankenstein;Frankenstein;Frankenstein
+T145;Skins.cs;Pijama;Pijama;Pyjamas;Pyjamas
+T146;Skins.cs;Caja de madera;Caixa de fusta;Wooden box;Trälåda
+T147;Skins.cs;Cubo de oro;Cub d'or;Golden cube;Guldkub
+T148;Skins.cs;Vampiro;Vampir;Vampire;Vampyr
+T149;Skins.cs;Monitor antiguo;Monitor antic;Old monitor;Gammal skärm
+T150;Skins.cs;Microondas;Microones;Microwave;Mikrovågsugn
+T151;Skins.cs;Tostadora;Torradora;Toaster;Brödrost
+T152;Skins.cs;Consola portátil;Consola portàtil;Handheld console;Handhållen spelkonsol
+T153;Skins.cs;Calculadora;Calculadora;Calculator;Miniräknare
+T154;Skins.cs;Disfraz de caballo;Disfressa de cavall;Horse costume;Hästdräkt
+T155;Skins.cs;Gorro de dormir;Gorro de dormir;Nightcap;Sovmössa
+T156;Skins.cs;Monitor de madera;Monitor de fusta;Wooden monitor;Träskärm
+T157;Skins.cs;Monitor de oro;Monitor d'or;Golden monitor;Guldskärm
+T158;Skins.cs;Calabaza;Carbassa;Pumpkin;Pumpa
+T159;Skins.cs;fácil;fàcil;easy;lätt
+T160;Skins.cs;difícil;difícil;hard;svår
+T161;Skins.cs;superar el modo;superar el mode;beat the mode;klara läget
+T162;Terminal.cs;Pantalla completa;Pantalla completa;Fullscreen;Helskärm
+T163;Vidas.cs;> ¡NUEVO RÉCORD!_;> NOU RÈCORD!_;> NEW HIGH SCORE!_;> NYTT REKORD!_
+T164;Vidas.cs;> ¡FALLO!_;> HAS FALLAT!_;> YOU FAILED!_;> DU MISSLYCKADES!_
+T165;Vidas.cs;Pierdes una vida. Otra vez.;Perds una vida. Un altre cop.;You lose a life. Again.;Du förlorar ett liv. Igen.
+T166;Vidas.cs;Otra vez.;Un altre cop.;Again.;Igen.
+T167;Vidas.cs;Te falta mucho...;Et falta molt...;You've got a long way to go...;Du har långt kvar...
+T168;Vidas.cs;Ni el calentamiento...;Ni l'escalfament...;You didn't even make it past the warm-up...;Inte ens uppvärmningen...
+T169;Vidas.cs;¿Era tu primera vez con una pala?;Era la primera vegada que feies servir una pala?;Was that your first time using a paddle?;Var det första gången du använde en paddel?
+T170;Vidas.cs;Ladrillo a ladrillo se llega lejos.;Maó a maó s'arriba lluny.;Brick by brick, you'll go far.;Tegelsten för tegelsten kommer man långt.
+T171;Vidas.cs;Buen intento, sigue así.;Bon intent, continua així.;Nice try, keep it up.;Bra försök, fortsätt så.
+T172;Vidas.cs;Los bichos te mandan saludos.;Els bitxos et saluden.;The bugs say hi.;Småkrypen hälsar.
+T173;Vidas.cs;Tan cerca de la gloria...;Tan a prop de la glòria...;So close to glory...;Så nära äran...
+T174;Vidas.cs;Perdido en el laberinto.;Perdut al laberint.;Lost in the maze.;Vilse i labyrinten.
+T175;Vidas.cs;Un salto de más...;Un salt de més...;One jump too many...;Ett hopp för mycket...
+T176;Vidas.cs;El pingüino confiaba en ti.;El pingüí confiava en tu.;The penguin believed in you.;Pingvinen trodde på dig.
+T177;Vidas.cs;¿Miedo al éxito?;Por de tenir èxit?;Afraid of success?;Rädd för att lyckas?
+T178;Vidas.cs;Se te escapó por un pelo.;Se t'ha escapat pels pèls.;You missed it by a hair.;Det var nära ögat.
+T179;Vidas.cs;> FUERA_;> FORA_;> GAME OVER_;> UTE_
+T180;Vidas.cs;Oro ganado aquí:;Or guanyat aquí:;Gold earned here:;Guld vunnet här:
+T181;Vidas.cs;> SIN VIDAS_;> SENSE VIDES_;> NO LIVES LEFT_;> SLUT PÅ LIV_
+T182;Vidas.cs;Vuelves al menú principal.;Tornes al menú principal.;You return to the main menu.;Du återvänder till huvudmenyn.
+T183;Vidas.cs;Inicio del minijuego;Inici del minijoc;Restart minigame;Börja om minispelet
+T184;Vidas.cs;Repetir esta fase;Repetir aquesta fase;Retry this level;Försök igen på banan
+T185;Vidas.cs;Volver a la fase 1;Tornar a la fase 1;Return to level 1;Tillbaka till bana 1
+T186;Vidas.cs;¿Desde dónde sigues?;Des d'on continues?;Where do you want to continue from?;Var vill du fortsätta?
+T187;Vidas.cs;Empezar de 0;Començar de 0;Start from 0;Börja om från 0
+T188;Enjambre.cs;"> Basta de bichitos.
+> Te presento a mi favorito.";"> Prou bestioletes.
+> Et presento el meu preferit.";"> Enough with the little bugs.
+> Let me introduce my favourite.";"> Nu räcker det med småkryp.
+> Här är min favorit."
+T189;Jefe.cs;"> Por fin, cara a cara.
+> Bueno... cara a caballo.";"> Per fi, cara a cara.
+> Bé... cara a cavall.";"> At last, face to face.
+> Well... horse to face.";"> Äntligen, öga mot öga.
+> Nåja... häst mot ansikte."
+T190;Jefe.cs;"> Ahora entiendo lo de los PNG.
+> Eres muy tonto.";"> Ara entenc això dels PNG.
+> Ets ben ruc.";"> Now I get the PNG thing.
+> You're a real dummy.";"> Nu fattar jag det där med PNG-filerna.
+> Du är ju helt dum."
+T191;Jefe.cs;"> ¡Au! ¿Te gustó ser un palo?
+> Vamos a darle un girito.";"> Au! T'ha agradat ser un pal?
+> Doncs fem-hi un petit gir.";"> Ouch! Enjoy being a stick?
+> Let's put a little twist on things.";"> Aj! Gillade du att vara en pinne?
+> Då gör vi en liten vändning."
+T192;Jefe.cs;"> ¡Ay! De vuelta al de los ladrillos.
+> Cuidado, no te baje la sangre al cerebro.";"> Ai! De tornada al dels maons.
+> Vigila, no fos cas que et baixés la sang al cervell.";"> Ouch! Back to the brick one.
+> Careful, don't let all the blood rush to your head.";"> Aj! Tillbaka till tegelstenarna.
+> Se upp så att inte blodet rusar ner från hjärnan."
+T193;Jefe.cs;"> ¡Grr! A las navecitas.
+> También con una pequeña sorpresita.";"> Grr! D'aquí a les naus.
+> Amb una petita sorpresa també.";"> Grr! Off to the spaceships.
+> With a little surprise thrown in.";"> Grr! Dags för rymdskeppen.
+> Med en liten överraskning också."
+T194;Jefe.cs;"> ¡Basta! Al Laberinto, 30 segundos.
+> Mis Error ya saben saltar.";"> Prou! Al Laberint, 30 segons.
+> Els meus Errors ja saben saltar.";"> Enough! To the Maze, 30 seconds.
+> My Errors have learned to jump.";"> Nu räcker det! Till labyrinten, 30 sekunder.
+> Mina Error kan redan hoppa."
+T195;Jefe.cs;"> ¡Para! A las islas. El suelo se borra
+> y no te fíes de lo que no ves.";"> Para! Cap a les illes. El terra desapareix
+> i no et fiïs del que no veus.";"> Stop! Off to the islands. The floor disappears,
+> so don't trust what you can't see.";"> Stopp! Till öarna. Marken försvinner
+> så lita inte på det du inte ser."
+T196;Jefe.cs;"> ¡NO! Mi gólem te espera en la cueva.
+> Y esta vez, sin piedad.";"> NO! El meu golem t'espera a la cova.
+> I aquesta vegada, sense pietat.";"> NO! My golem is waiting for you in the cave.
+> And this time, no mercy.";"> NEJ! Min golem väntar på dig i grottan.
+> Och den här gången blir det ingen nåd."
+T197;Jefe.cs;> ¿Cómo llevas el mareo?;> Com portes el mareig?;> How's the dizziness treating you?;> Hur går det med yrseln?
+T198;Jefe.cs;> ¿Ni partiéndolos en dos? Vale.;> Ni partint-los per la meitat? D'acord.;> Not even when you split them in half? Fine.;> Inte ens när du delar dem på mitten? Okej.
+T199;Jefe.cs;> Mis Error necesitan más práctica.;> Els meus Errors necessiten més pràctica.;> My Errors need more practice.;> Mina Error behöver öva mer.
+T200;Jefe.cs;"> Ese era difícil...
+> Me estás sorprendiendo.";"> Aquell era difícil...
+> M'estàs sorprenent.";"> That one was tough...
+> You're starting to surprise me.";"> Den där var svår...
+> Du börjar överraska mig."
+T201;Jefe.cs;> ¡Sal, Perrillo!;> Surt, Gosset!;> Come out, Puppy!;> Kom fram, Lillvovven!
+T202;Jefe.cs;> ¡Perrillo, usa Mordisquito!;> Gosset, fes Mossegadeta!;> Puppy, use Little Bite!;> Lillvovven, använd Lilla bettet!
+T203;Jefe.cs;> ¡Perrillo, usa... eh... lo que sepas!;> Gosset, fes servir... eh... el que sàpigues!;> Puppy, use... uh... whatever you've got!;> Lillvovven, använd... eh... vad du nu kan!
+T204;Jefe.cs;> ¡Au!;> Au!;> Ouch!;> Aj!
+T205;Jefe.cs;> ¡Vale, vale! ¡Tú ganas!;> D'acord, d'acord! Tu guanyes!;> Okay, okay! You win!;> Okej, okej! Du vinner!
+T206;Laberinto.cs;"> 30 segundos.
+> Atento al verde.";"> 30 segons.
+> Para atenció al verd.";"> 30 seconds.
+> Keep an eye on the green one.";"> 30 sekunder.
+> Håll koll på den gröna."
+T207;Menu.cs;Nueva partida;Partida nova;New game;Nytt spel
+T208;Menu.cs;Jugar;Jugar;Play;Spela
+T209;Menu.cs;Idioma;Idioma;Language;Språk
+T210;Menu.cs;Créditos;Crèdits;Credits;Eftertexter
+T211;Menu.cs;Para disfrutar de la;Per gaudir de la;For enjoying the;För att njuta av
+T212;Menu.cs;historia sin agobios.;història sense presses.;story at your own pace.;historien utan stress.
+T213;Menu.cs;El que el desarrollador;El que el desenvolupador;The one the developer;Det som utvecklaren
+T214;Menu.cs;quiere que juegues.;vol que juguis.;wants you to play.;vill att du ska spela.
+T215;Menu.cs;Una vida.;Una vida.;One life.;Ett liv.
+T216;Menu.cs;Cuídala bien.;Cuida-la bé.;Look after it.;Ta väl hand om det.
+T217;Menu.cs;Sin golpes. Un fallo;Sense cops. Un error;No hits. One mistake;Inga träffar. Ett misstag
+T218;Menu.cs;y fuera. Todo más rápido.;i fora. Tot més ràpid.;and you're out. Everything's faster.;och du åker ut. Allt går snabbare.
+T219;Menu.cs;> DIFICULTAD_;> DIFICULTAT_;> DIFFICULTY_;> SVÅRIGHETSGRAD_
+T220;Menu.cs;Fácil;Fàcil;Easy;Lätt
+T221;Menu.cs;Medio (Recomendado);Mitjà (Recomanat);Medium (Recommended);Medel (rekommenderas)
+T222;Menu.cs;Difícil;Difícil;Hard;Svår
+T223;Menu.cs;Infierno;Infern;Hell;Helvete
+T224;Menu.cs;> IDIOMA_;> IDIOMA_;> LANGUAGE_;> SPRÅK_
+T225;Menu.cs;próximamente;properament;coming soon;kommer snart
+T226;Menu.cs;> CONTROLES_;> CONTROLS_;> CONTROLS_;> KONTROLLER_
+T227;Menu.cs;Ordenador;Ordinador;Computer;Dator
+T228;Menu.cs;Móvil / táctil;Mòbil / tàctil;Mobile / touch;Mobil / pekskärm
+T229;Menu.cs;> CRÉDITOS_;> CRÈDITS_;> CREDITS_;> EFTERTEXTER_
+T230;Menu.cs;Un juego de;Un joc de;A game by;Ett spel av
+T231;MenuMinijuegos.cs;> JUGAR_;> JUGAR_;> PLAY_;> SPELA_
+T232;MenuMinijuegos.cs;Modo historia;Mode història;Story mode;Berättelseläge
+T233;MenuMinijuegos.cs;Modo minijuegos;Mode minijocs;Minigame mode;Minispelsläge
+T234;MenuMinijuegos.cs;Juega sin fin y gana monedas.;Juga sense fi i guanya monedes.;Play endlessly and earn coins.;Spela utan slut och tjäna mynt.
+T235;MenuMinijuegos.cs;Minijuegos;Minijocs;Minigames;Minispel
+T236;MenuMinijuegos.cs;Juega sin fin. Pierdes al primer fallo.;Juga sense fi. Perds al primer error.;Play endlessly. One mistake and you're out.;Spela utan slut. Ett misstag och du åker ut.
+T237;MenuTienda.cs;Tienda;Botiga;Shop;Butik
+T238;MenuTienda.cs;Armario;Armari;Wardrobe;Garderob
+T239;MenuTienda.cs;> ARMARIO_;> ARMARI_;> WARDROBE_;> GARDEROB_
+T240;MenuTienda.cs;> TIENDA_;> BOTIGA_;> SHOP_;> BUTIK_
+T241;MenuTienda.cs;Tuya;Teva;Yours;Din
+T242;MenuTienda.cs;La llevas puesta.;La portes posada.;You're wearing it.;Du har den på dig.
+T243;MenuTienda.cs;La que llevas:;La que portes:;Currently wearing:;Du har på dig:
+T244;MenuTienda.cs;Desbloqueable al;Desbloquejable al;Unlockable in;Låses upp i
+T245;MenuTienda.cs;Sale en la tienda.;Surt a la botiga.;Available in the shop.;Finns i butiken.
+T246;MenuTienda.cs;Equipada;Equipat;Equipped;Utrustad
+T247;MenuTienda.cs;Equipar;Equipar;Equip;Utrusta
+T248;MenuTienda.cs;Gacha;Gacha;Gacha;Gacha
+T249;MenuTienda.cs;Común:;Comuna:;Common:;Vanlig:
+T250;MenuTienda.cs;Rara:;Rara:;Rare:;Sällsynt:
+T251;MenuTienda.cs;Legendaria:;Llegendària:;Legendary:;Legendarisk:
+T252;MenuTienda.cs;Suerte extra: +;Sort extra: +;Extra luck: +;Extra tur: +
+T253;MenuTienda.cs;Tirar:;Tirar:;Roll:;Dra:
+T254;MenuTienda.cs;Ya la tienes.;Ja la tens.;You already have it.;Du har redan den.
+T255;MenuTienda.cs;Te faltan {0} gold.;Et falten {0} gold.;You need {0} more gold.;Du behöver {0} gold till.
+T256;MenuTienda.cs;En la gacha:;A la gacha:;In the gacha:;I gachan:
+T257;MenuTienda.cs;Comprar:;Comprar:;Buy:;Köp:
+T258;MenuTienda.cs;Equipada:;Equipat:;Equipped:;Utrustad:
+T259;MenuTienda.cs;Ya la tienes. Equípala en el armario.;Ja la tens. Equipa-la a l'armari.;You already have it. Equip it in the wardrobe.;Du har redan den. Utrusta den i garderoben.
+T260;MenuTienda.cs;¡Comprada! Equípala en el armario.;Comprada! Equipa-la a l'armari.;Purchased! Equip it in the wardrobe.;Köpt! Utrusta den i garderoben.
+T261;MenuTienda.cs;No tienes monedas suficientes.;No tens prou monedes.;You don't have enough coins.;Du har inte tillräckligt med mynt.
+T262;MenuTienda.cs;¡Nueva!;Nova!;New!;Ny!
+T263;MenuTienda.cs;Repetida:;Repetida:;Duplicate:;Dubblett:
+T264;MenuTienda.cs;Repetida: {0}. Te devuelven {1} gold.;Repetida: {0}. Et tornen {1} gold.;Duplicate: {0}. You get back {1} gold.;Dubblett: {0}. Du får tillbaka {1} gold.
+T265;Reino.cs;¿Dónde vas, tronqui? ¡Pilla la espada con ESPACIO!;On vas, tronqui? Agafa l'espasa amb ESPAI!;Where are you going, dude? Grab the sword with SPACE!;Vart ska du, polarn? Plocka upp svärdet med MELLANSLAG!
+T266;Reino.cs;¡Dale con ESPACIO para usarla!;Prem ESPAI per fer-la servir!;Press SPACE to use it!;Tryck på MELLANSLAG för att använda det!
+T267;Reino.cs;Gracias colega, toma esto;Gràcies, col·lega, té això;Thanks, buddy. Here, take this.;Tack, kompis. Varsågod!
+T268;NivelIslas.cs;HP UP;VIDES +;HP UP;HP UPP
+T269;Skins.cs;medio;mitjà;medium;medel
+T270;Skins.cs;infierno;infern;hell;helvete

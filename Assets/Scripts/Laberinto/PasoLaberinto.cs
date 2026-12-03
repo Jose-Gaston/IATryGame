@@ -23,7 +23,7 @@ public class PasoLaberinto : MonoBehaviour
     [Tooltip("La boca del cubo mirando a la derecha: cerrada, medio y abierta.")]
     [SerializeField] private Sprite[] cubo = new Sprite[3];
     [SerializeField] private Text reloj;
-    [SerializeField] private string escenaSiguiente = "Laberinto";
+    [SerializeField] private string escenaSiguiente = "04_Laberinto";
 
     [Header("Ritmo (segundos desde que empieza)")]
     [SerializeField] private float empiezanRestos = 0.8f;

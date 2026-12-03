@@ -92,6 +92,6 @@ public class RetoBug : MonoBehaviour
             yield return null;
         }
         Reto.Mundo = 0;
-        SceneManager.LoadScene("Jefe");
+        SceneManager.LoadScene("08_Jefe");
     }
 }

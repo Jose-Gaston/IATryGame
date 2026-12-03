@@ -45,6 +45,16 @@ public class PelotaMuro : MonoBehaviour
     // "{ get; set; }" es una propiedad: se lee y se escribe como una variable.
     public float Velocidad { get; set; }
 
+    // Los power-ups de velocidad y ralentizar cambian esto para todas las
+    // bolas a la vez (1 = normal). "static": es el mismo para todas.
+    public static float Multiplicador = 1f;
+
+    // El medio tamaño de un ladrillo (lo usan también las balas).
+    public Vector2 MedioLadrillo => medioLadrillo;
+
+    // Has cogido el power-up: la próxima vez que toque tu pala, se parte en dos.
+    public bool PorDividir { get; set; }
+
     // Para que el muro sepa si ya se está moviendo.
     public bool EnJuego => enJuego;
 
@@ -91,6 +101,7 @@ public class PelotaMuro : MonoBehaviour
         copia.direccion = Girar(direccion, grados);
         copia.enJuego = enJuego;
         copia.pegada = false;
+        copia.PorDividir = false;
         copia.Dibujar();
 
         direccion = Girar(direccion, -grados);
@@ -128,7 +139,7 @@ public class PelotaMuro : MonoBehaviour
         }
 
         // Trozos de como mucho 2 píxeles, para no atravesar nada si va rápida.
-        float distancia = Velocidad * Time.deltaTime;
+        float distancia = Velocidad * Multiplicador * Time.deltaTime;
         int trozos = Mathf.Max(1, Mathf.CeilToInt(distancia / 2f));
 
         for (int i = 0; i < trozos && enJuego; i++)
@@ -177,6 +188,14 @@ public class PelotaMuro : MonoBehaviour
 
         ComprobarLadrillos();
 
+        // ¿Hay escudo debajo de la pala? Rebota en él y el escudo se gasta.
+        if (muro.Escudo && direccion.y < 0f && posicion.y - radio < muro.AlturaEscudo)
+        {
+            posicion.y = muro.AlturaEscudo + radio;
+            direccion.y = Mathf.Abs(direccion.y);
+            muro.GastarEscudo();
+        }
+
         // ¿Se ha caído por abajo? Se la devolvemos al muro, que decide qué hacer.
         if (posicion.y < suelo)
         {
@@ -192,7 +211,8 @@ public class PelotaMuro : MonoBehaviour
         float dx = posicion.x - centro.x;
         float dy = Mathf.Abs(posicion.y - centro.y);
 
-        bool toca = Mathf.Abs(dx) <= mediaPala.x + radio && dy <= mediaPala.y + radio;
+        float anchoPala = mediaPala.x * pala.localScale.x;   // Agrandada o encogida.
+        bool toca = Mathf.Abs(dx) <= anchoPala + radio && dy <= mediaPala.y + radio;
 
         // Si ya ha pasado por debajo de la pala, no la salvamos: así no "rescata"
         // pelotas que entran por un lado cuando ya es tarde.
@@ -202,7 +222,7 @@ public class PelotaMuro : MonoBehaviour
         }
 
         // 0 en el centro de la pala, 1 en la punta derecha, -1 en la izquierda.
-        float donde = Mathf.Clamp(dx / (mediaPala.x + radio), -1f, 1f);
+        float donde = Mathf.Clamp(dx / (anchoPala + radio), -1f, 1f);
 
         // Cuanto más cerca de la punta, más inclinada sale. Así tú decides hacia dónde va.
         float angulo = donde * anguloMaximo * Mathf.Deg2Rad;
@@ -210,6 +230,13 @@ public class PelotaMuro : MonoBehaviour
 
         // La subimos encima de la pala para que no vuelva a chocar enseguida.
         posicion.y = centro.y + mediaPala.y + radio;
+
+        // ¿Tenía el power-up pendiente? Se parte aquí, saliendo de tu pala.
+        if (PorDividir)
+        {
+            PorDividir = false;
+            muro.DividirEnPala(this);
+        }
     }
 
     // Mira si la pelota toca algún ladrillo. Si toca uno, rebota y lo rompe.

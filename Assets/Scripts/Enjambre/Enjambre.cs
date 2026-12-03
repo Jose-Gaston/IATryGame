@@ -28,6 +28,8 @@ public class Enjambre : MonoBehaviour
     [SerializeField] private Sprite[] moscas = new Sprite[8];
     [SerializeField] private Sprite[] polillas = new Sprite[8];
     [SerializeField] private Sprite[] escarabajos = new Sprite[8];
+    [Tooltip("La moneda girando (los mismos dibujos que en Salto).")]
+    [SerializeField] private Sprite[] moneda;
 
     [Header("Entrada")]
     [Tooltip("Segundos que tarda la nave en bajar.")]
@@ -69,13 +71,19 @@ public class Enjambre : MonoBehaviour
     [Tooltip("Con el fallo disparan en diagonal hacia ti, como mucho con este ángulo.")]
     [SerializeField] private float anguloDiagonal = 40f;
 
+    [Header("Monedas")]
+    [Tooltip("Cada cuántos segundos aparece una moneda en tu línea (lo menos y lo más).")]
+    [SerializeField] private Vector2 esperaMoneda = new Vector2(6f, 11f);
+    [Tooltip("Segundos que se queda la moneda antes de irse.")]
+    [SerializeField] private float vidaMoneda = 5f;
+
     [Header("Textos")]
     [TextArea] [SerializeField] private string fraseOleada2 =
         "> No está mal.\n> Vamos a ver si te gustan mis cambios.";
     [TextArea] [SerializeField] private string fraseJefe =
         "> Basta de bichitos.\n> Te presento a mi favorito.";
     [TextArea] [SerializeField] private string fraseFinal =
-        "¿Pero qué es esto? ¿Qué hago aquí? ¿Cuándo va a acabar esto?\nNo sé si me da miedo o me gusta...";
+        "¿Pero qué es esto? ¿Qué hago aquí? ¿Cuándo va a acabar esto?";
     [Tooltip("Segundos que tarda la nave en subir al centro al acabar.")]
     [SerializeField] private float subidaFinal = 1.2f;
 
@@ -118,6 +126,15 @@ public class Enjambre : MonoBehaviour
             yield return Oleada(moscas, true);
             nave.Disparando = false;
             Reto.Ganar();
+            yield break;
+        }
+
+        // En el modo minijuegos: las dos oleadas y otra ronda (sin araña ni final).
+        if (Minijuegos.Activo)
+        {
+            yield return Oleada(moscas, false);
+            yield return Oleada(polillas, false);
+            Minijuegos.Siguiente();
             yield break;
         }
 
@@ -323,7 +340,8 @@ public class Enjambre : MonoBehaviour
             espera -= dt;
             if (espera <= 0f)
             {
-                DispararFormacion(conFallo);
+                // Siempre recto: en diagonal era demasiado difícil.
+                DispararFormacion(false);
                 espera = Random.Range(esperaDisparo.x, esperaDisparo.y) * (conFallo ? 0.75f : 1f);
             }
 
@@ -463,6 +481,8 @@ public class Enjambre : MonoBehaviour
     // LateUpdate va después de todos los Update: las balas ya se han movido.
     private void LateUpdate()
     {
+        Monedas();
+
         // Recorremos la lista al revés porque vamos quitando cosas: así quitar
         // una no cambia el número de las que nos quedan por mirar.
         for (int i = balas.Count - 1; i >= 0; i--)
@@ -494,6 +514,58 @@ public class Enjambre : MonoBehaviour
         }
     }
 
+    // ------------------------------------------------------------------
+    // Monedas
+    // ------------------------------------------------------------------
+
+    private MonedaEnjambre monedaActual;   // Solo hay una a la vez.
+    private const int monedasPorCoger = 5;  // Lo que vale cada moneda (en medio).
+    private float relojMoneda = 8f;        // Segundos hasta la siguiente.
+
+    // Mientras juegas, de vez en cuando sale una moneda en tu línea, a un
+    // lado al azar. Pasa por encima con la nave para cogerla.
+    private void Monedas()
+    {
+        if (monedaActual != null)
+        {
+            if (nave.Controlable && nave.Choca(monedaActual.Posicion, MonedaEnjambre.Tam))
+            {
+                Explotar(monedaActual.Posicion, new Color32(242, 193, 78, 255), 4);
+                Progreso.Ganar(monedasPorCoger);   // 5 en medio; se guarda para siempre.
+                Destroy(monedaActual.gameObject);
+                monedaActual = null;
+            }
+            else if (monedaActual.Caducada)
+            {
+                Destroy(monedaActual.gameObject);
+                monedaActual = null;
+            }
+            return;
+        }
+
+        // Solo cuando puedes moverte, hay dibujos y no es un reto del jefe.
+        if (!nave.Controlable || !nave.gameObject.activeSelf || moneda == null || moneda.Length == 0 || !Progreso.DaMonedas)
+        {
+            return;
+        }
+        relojMoneda -= Time.deltaTime;
+        if (relojMoneda > 0f)
+        {
+            return;
+        }
+        relojMoneda = Random.Range(esperaMoneda.x, esperaMoneda.y);
+
+        // Lejos de donde estás, para que tengas que ir a por ella.
+        float x = Random.Range(-200f, 200f);
+        if (Mathf.Abs(x - nave.Posicion.x) < 60f)
+        {
+            x = nave.Posicion.x > 0f ? x - 140f : x + 140f;
+        }
+        monedaActual = new GameObject("Moneda").AddComponent<MonedaEnjambre>();
+        monedaActual.transform.SetParent(transform, false);
+        monedaActual.Preparar(moneda, new Vector2(Mathf.Clamp(x, -200f, 200f), nave.Posicion.y), vidaMoneda);
+    }
+
     // ¿Ha dado tu bala a algo? Si mata a un bicho, explota.
     private bool DarAEnemigo(Bala b)
     {
@@ -507,6 +579,7 @@ public class Enjambre : MonoBehaviour
                     Explotar(e.Posicion, e.Color, 8);
                     Destroy(e.gameObject);
                     enemigos.RemoveAt(j);
+                    Minijuegos.Sumar();   // En el modo minijuegos, cada bicho es un punto.
 
                     // En el reto, un bicho entero se parte en dos mitades.
                     if (Reto.En(3) && !e.Mitad)

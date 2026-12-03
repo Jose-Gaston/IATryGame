@@ -99,6 +99,7 @@ public class Bocadillo : MonoBehaviour
     // mundo, que aquí coinciden con las de la pantalla porque la cámara no se mueve).
     public void Decir(string nueva, Vector2 punta)
     {
+        nueva = Idioma.T(nueva);   // Al idioma elegido.
         if (gameObject.activeSelf && frase == nueva)
         {
             return;

@@ -62,6 +62,15 @@ public class CuboSalto : MonoBehaviour
         dibujo = GetComponent<SpriteRenderer>();
         posicion = transform.position;
         sitioSeguro = posicion;
+
+        // Con una skin de cubo puesta, sus cuatro dibujos sustituyen a los de siempre.
+        if (Skins.DibujoPuesto(GrupoSkin.Cubo, "Quieto") != null)
+        {
+            quieto = Skins.DibujoPuesto(GrupoSkin.Cubo, "Quieto");
+            anda1 = Skins.DibujoPuesto(GrupoSkin.Cubo, "Anda1");
+            anda2 = Skins.DibujoPuesto(GrupoSkin.Cubo, "Anda2");
+            salta = Skins.DibujoPuesto(GrupoSkin.Cubo, "Salta");
+        }
         Dibujar();
     }
 
@@ -72,7 +81,7 @@ public class CuboSalto : MonoBehaviour
         Dibujar();
     }
 
-    // Te ha dado un enemigo: sales despedido un poco y parpadeas.
+    // Te ha dado un enemigo: pierdes una vida, sales despedido un poco y parpadeas.
     public void Golpe(Vector2 desde)
     {
         if (Inmune)
@@ -81,7 +90,7 @@ public class CuboSalto : MonoBehaviour
         }
         inmune = inmunidad;
         vel = new Vector2(posicion.x < desde.x ? -110f : 110f, 170f);
-        Debug.Log("Salto: te han dado.");
+        Vidas.Perder();
     }
 
     // Rebote al pisar un enemigo o el pingüino. Si "cortable" es true, al
@@ -95,13 +104,14 @@ public class CuboSalto : MonoBehaviour
         saltoSostenido = cortable;
     }
 
-    // Has caído a un agujero: vuelves al último sitio donde pisabas firme.
+    // Has caído a un agujero: pierdes una vida y vuelves al último sitio
+    // donde pisabas firme.
     public void Volver()
     {
         posicion = sitioSeguro + new Vector2(0f, 4f);
         vel = Vector2.zero;
         inmune = inmunidad;
-        Debug.Log("Salto: te has caído.");
+        Vidas.Perder();
     }
 
     private void Update()
@@ -129,11 +139,31 @@ public class CuboSalto : MonoBehaviour
 
     private void LeerControles(out float h, out bool pulsa, out bool sostiene)
     {
+        // Con la pausa abierta (o con el dedo aún apoyado tras tocar su botón)
+        // no hacemos caso a nada.
+        if (Pausa.Bloquea)
+        {
+            h = 0f;
+            pulsa = sostiene = false;
+            return;
+        }
+
         h = Input.GetAxisRaw("Horizontal");
         pulsa = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W)
              || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Z);
         sostiene = Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.W)
                 || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.Z);
+
+        // En el móvil: joystick (solo cuenta izquierda/derecha) y botón de saltar.
+        ControlesMovil.Mostrar(true, false);
+        if (ControlesMovil.Activo)
+        {
+            // Un poco de margen: con el dedo casi en el centro no se mueve.
+            if (Mathf.Abs(ControlesMovil.Eje.x) > 0.3f) h = Mathf.Sign(ControlesMovil.Eje.x);
+            pulsa |= ControlesMovil.SaltoPulsado;
+            sostiene |= ControlesMovil.SaltoSostenido;
+            return;
+        }
 
         // Dedos: cada dedo que toca cuenta según en qué zona está.
         if (Input.touchCount > 0)

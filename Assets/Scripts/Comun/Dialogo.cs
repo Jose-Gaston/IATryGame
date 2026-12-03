@@ -54,6 +54,15 @@ public class Dialogo : MonoBehaviour
     // el virus habla cuando quiere.
     public IEnumerator Virus(string frase)
     {
+        frase = Idioma.T(frase);   // Al idioma elegido.
+        if (string.IsNullOrEmpty(frase))
+        {
+            yield break;   // En este idioma no se dice nada.
+        }
+        if (Minijuegos.Activo)
+        {
+            yield break;   // En el modo minijuegos no hay historia: se juega y ya.
+        }
         float letras = 0f;
         while (letras < frase.Length)
         {
@@ -74,6 +83,15 @@ public class Dialogo : MonoBehaviour
     // frase entera; cuando está entera, aparece la flecha y al pulsar se cierra.
     public IEnumerator Protagonista(string frase)
     {
+        frase = Idioma.T(frase);
+        if (string.IsNullOrEmpty(frase))
+        {
+            yield break;
+        }
+        if (Minijuegos.Activo)
+        {
+            yield break;
+        }
         caja.SetActive(true);
         flecha.SetActive(false);
 
@@ -108,8 +126,14 @@ public class Dialogo : MonoBehaviour
     }
 
     // ¿Ha pulsado algo en este fotograma? Ratón, dedo, espacio o Enter.
+    // Con la pausa abierta no cuenta nada: si no, tocar el botón de pausa
+    // también pasaría el diálogo.
     private static bool Pulsado()
     {
+        if (Pausa.Bloquea)
+        {
+            return false;
+        }
         return Input.GetMouseButtonDown(0)
             || Input.GetKeyDown(KeyCode.Space)
             || Input.GetKeyDown(KeyCode.Return);

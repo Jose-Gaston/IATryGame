@@ -18,6 +18,9 @@ public class Pelota : MonoBehaviour
 
     [Header("Palas")]
     [SerializeField] private Transform palaJugador;
+
+    [Tooltip("Monedas que ganas cada vez que devuelves la pelota con tu pala.")]
+    [SerializeField] private int monedasPorToque = 5;
     [SerializeField] private Transform palaRival;
 
     [Tooltip("Medio ancho y medio alto de las palas (miden 8 x 40).")]
@@ -25,6 +28,9 @@ public class Pelota : MonoBehaviour
 
     [Tooltip("Ángulo máximo al rebotar en la punta de una pala, en grados.")]
     [SerializeField] private float anguloMaximo = 55f;
+
+    [Tooltip("Cuánto más rápida va cada vez que toca una pala (la tuya o la del rival).")]
+    [SerializeField] private float aumentoPorToque = 8f;
 
     [Header("Partido")]
     [SerializeField] private Partido partido;
@@ -145,6 +151,20 @@ public class Pelota : MonoBehaviour
 
         // La sacamos de la pala para que no choque otra vez en el siguiente trozo.
         posicion.x = centro.x + salida * (mediaPala.x + radio);
+
+        // Cada toque la acelera un poco. Al marcar alguien, el saque la deja
+        // otra vez a la velocidad de salida.
+        velocidad += aumentoPorToque;
+
+        // Cada vez que la devuelves tú, +5 monedas (en los retos del jefe, no).
+        if (pala == palaJugador && Progreso.DaMonedas)
+        {
+            Progreso.Ganar(monedasPorToque);
+        }
+        if (pala == palaJugador)
+        {
+            Minijuegos.Sumar();   // En el modo minijuegos, cada toque es un punto.
+        }
     }
 
     // Pone el dibujo donde está la pelota, redondeado a la mitad de píxel,

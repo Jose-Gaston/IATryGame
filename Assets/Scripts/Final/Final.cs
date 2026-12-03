@@ -9,9 +9,9 @@ using UnityEngine.UI;               // Text, para el letrero de FIN
 //      en la puerta y los párpados se abren poco a poco.
 //   2. Abres la puerta: no hay nadie, solo una caja en el felpudo.
 //   3. Abres la caja: dentro está el caballo de madera que compraste.
-//   4. Tu cuarto, ya vacío, con el caballito encima de la mesa del PC. La
-//      cámara se acerca. Clic: se apaga la luz... y al caballo se le
-//      encienden los ojos. El virus vuelve a dar las gracias.
+//   4. Esa noche: duermes en la cama, de espaldas, con unas Zzz que van
+//      saliendo. El caballito está en la mesa del fondo. La cámara se le
+//      acerca... y se le encienden los ojos. El virus vuelve a dar las gracias.
 //   5. FIN. Al pulsar, vuelta al menú de inicio.
 // Los textos están en el Inspector para poder afinarlos sin tocar el código.
 
@@ -22,8 +22,10 @@ public class Final : MonoBehaviour
     [SerializeField] private Sprite sueloGolpes;     // El mismo, con las marcas de los golpes en la puerta.
     [SerializeField] private Sprite puerta;
     [SerializeField] private Sprite caja;
-    [SerializeField] private Sprite cuarto;
-    [SerializeField] private Sprite cuartoNoche;
+    [Tooltip("Tú durmiendo, de noche. Un dibujo por cada Zzz: 0, 1, 2 y 3 zetas.")]
+    [SerializeField] private Sprite[] dormir;
+    [Tooltip("Segundos que dura cada dibujo de las Zzz.")]
+    [SerializeField] private float ritmoZetas = 0.7f;
     [SerializeField] private Sprite ojos;            // Los ojos rojos encendidos, aparte.
 
     [Header("Piezas de la escena")]
@@ -31,7 +33,7 @@ public class Final : MonoBehaviour
     [SerializeField] private Text letrero;           // Donde se escribe "FIN".
 
     [Header("Textos (por afinar)")]
-    [TextArea] [SerializeField] private string fraseDespertar = "Vaya viaje me acabo de pegar... He vivido una vida de píxel durante años.";
+    [TextArea] [SerializeField] private string fraseDespertar = "Vaya sueño más raro...";
     [TextArea] [SerializeField] private string fraseVoy = "¡Ya voy, ya voy!";
     [TextArea] [SerializeField] private string frasePuerta = "¿Hola? ... ¿No hay nadie?";
     [TextArea] [SerializeField] private string fraseCaja = "Anda... ¡si era de verdad!";
@@ -39,10 +41,10 @@ public class Final : MonoBehaviour
     [Tooltip("La palabra grande del final. Se dibuja al doble de tamaño.")]
     [SerializeField] private string fraseTitulo = "FIN";
     [Tooltip("Lo que va debajo, a tamaño normal.")]
-    [TextArea] [SerializeField] private string fraseFin = "Gracias por jugar\n\nUn juego de Josep Maria Wänseth Rodriguez";
+    [TextArea] [SerializeField] private string fraseFin = "Gracias por jugar :D\n\nUn juego de Josep Maria Wänseth Rodriguez";
 
     [Tooltip("Escena a la que se vuelve al pulsar en el FIN: el menú de inicio.")]
-    [SerializeField] private string escenaSiguiente = "Menu";
+    [SerializeField] private string escenaSiguiente = "00_Menu";
 
     // Dónde están los ojos del caballito y a qué punto se acerca la cámara,
     // en unidades del mundo (1 unidad = 1 píxel; el centro de la pantalla es 0, 0).
@@ -58,6 +60,11 @@ public class Final : MonoBehaviour
     {
         camara = Camera.main;
         sitioCamara = camara.transform.position;
+
+        // Has terminado el juego: en el menú ya no sale "Continuar".
+        Progreso.BorrarPartida();
+        // Y ganas el set especial de esta dificultad (y los de las más fáciles).
+        Skins.Superar(Vidas.Modo);
 
         // Un cuadrado blanco hecho por código: sirve para el fundido y los párpados.
         Sprite blanco = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0.5f), 1f);
@@ -127,17 +134,15 @@ public class Final : MonoBehaviour
         yield return dialogo.Protagonista(fraseCaja);
         yield return Fundir(0f, 1f, 1f);
 
-        // --- 4. Tu cuarto, ya vacío. La cámara se acerca al caballito.
-        fondo.sprite = cuarto;
+        // --- 4. Esa noche, en la cama. Las Zzz salen solas mientras tanto
+        // y la cámara se acerca despacio al caballito de la mesa.
+        fondo.sprite = dormir[0];
+        StartCoroutine(Zetas());
         yield return new WaitForSeconds(0.6f);
         yield return Fundir(1f, 0f, 1.2f);
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(2.5f);
         yield return Acercar(2f, 5f);
         yield return new WaitForSeconds(1.5f);
-
-        // Clic: se apaga la luz de golpe.
-        fondo.sprite = cuartoNoche;
-        yield return new WaitForSeconds(2f);
 
         // Se encienden los ojos: un par de chispazos y se quedan encendidos.
         float[] chispazos = { 0.08f, 0.15f, 0.06f, 0.4f };
@@ -164,7 +169,7 @@ public class Final : MonoBehaviour
             letrero.alignment = TextAnchor.MiddleCenter;
             letrero.horizontalOverflow = HorizontalWrapMode.Overflow;
             letrero.verticalOverflow = VerticalWrapMode.Overflow;
-            letrero.text = fraseFin;
+            letrero.text = Idioma.T(fraseFin);
             letrero.gameObject.SetActive(true);
 
             // El título va en una copia del letrero, al doble de tamaño y más arriba.
@@ -172,7 +177,7 @@ public class Final : MonoBehaviour
             // fijo y no sabe cambiar de tamaño: con escala 2 cada píxel se ve doble.
             Text titulo = Instantiate(letrero, letrero.transform.parent);
             titulo.name = "TituloFin";
-            titulo.text = fraseTitulo;
+            titulo.text = Idioma.T(fraseTitulo);
             titulo.rectTransform.localScale = new Vector3(2f, 2f, 1f);
             titulo.rectTransform.anchoredPosition = new Vector2(0f, 45f);
             letrero.rectTransform.anchoredPosition = new Vector2(0f, -15f);
@@ -186,6 +191,19 @@ public class Final : MonoBehaviour
     }
 
     // Dos golpes en la puerta: las marcas aparecen y la cámara tiembla.
+    // Las Zzz: los dibujos de dormir uno detrás de otro (0, 1, 2 y 3 zetas)
+    // y vuelta a empezar. Sigue hasta que se acaba la escena.
+    private IEnumerator Zetas()
+    {
+        int i = 0;
+        while (true)
+        {
+            fondo.sprite = dormir[i];
+            yield return new WaitForSeconds(ritmoZetas);
+            i = (i + 1) % dormir.Length;   // "%": al pasar del último, vuelve al 0.
+        }
+    }
+
     private IEnumerator Golpes()
     {
         for (int i = 0; i < 2; i++)

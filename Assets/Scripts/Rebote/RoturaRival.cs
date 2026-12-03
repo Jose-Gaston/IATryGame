@@ -29,7 +29,7 @@ public class RoturaRival : MonoBehaviour
     [SerializeField] private Sprite dibujoPelota;
 
     [Header("Siguiente juego")]
-    [SerializeField] private string escenaSiguiente = "Muro";
+    [SerializeField] private string escenaSiguiente = "02_Muro";
 
     // Colores. Los de las filas son los de los ladrillos de Muro, de arriba a abajo.
     private static readonly Color Fondo = new Color32(27, 26, 32, 255);

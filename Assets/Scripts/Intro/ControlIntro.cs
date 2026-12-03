@@ -90,7 +90,7 @@ public class ControlIntro : MonoBehaviour
 
     [Header("Final")]
     [Tooltip("Escena que se carga al acabar la intro o al saltarla.")]
-    [SerializeField] private string escenaSiguiente = "Rebote";
+    [SerializeField] private string escenaSiguiente = "01_Rebote";
 
     private Estado estado;      // Qué está pasando ahora.
     private int pasoActual;     // Por qué paso vamos. Las listas empiezan en 0.
@@ -99,6 +99,11 @@ public class ControlIntro : MonoBehaviour
     // "cuando pulsen este botón, ejecuta esta función".
     private void Awake()
     {
+        // Las frases de los pasos, al idioma elegido.
+        foreach (Paso p in pasos)
+        {
+            p.texto = Idioma.T(p.texto);
+        }
         zonaAvanzar.onClick.AddListener(Avanzar);
         botonSaltar.onClick.AddListener(AbrirPanelSaltar);
         botonSi.onClick.AddListener(SaltarIntro);

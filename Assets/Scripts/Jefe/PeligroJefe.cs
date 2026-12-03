@@ -70,12 +70,13 @@ public class PeligroJefe : MonoBehaviour
             Andar(dt);
         }
 
-        // ¿Te toca? El perrillo, si le caes encima, se rompe y tú rebotas.
+        // ¿Te toca? El perrillo y las balas, si les caes encima, se rompen
+        // y tú rebotas.
         MonitorJefe j = jefe.Jugador;
         if (Piezas.Choca(posicion, tam, j.Posicion, j.Tam))
         {
             bool encima = j.CayendoSobre && j.Posicion.y - j.Tam.y / 2f > posicion.y;
-            if (tipo == Tipo.Perrillo && encima)
+            if ((tipo == Tipo.Perrillo || tipo == Tipo.Bala) && encima)
             {
                 j.Rebotar();
                 jefe.Quitar(this, true);

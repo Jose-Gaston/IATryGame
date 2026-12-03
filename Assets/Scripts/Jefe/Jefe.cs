@@ -7,7 +7,8 @@ using UnityEngine.UI;                  // Text
 // La pelea final contra el caballo troyano (con el virus dentro).
 //
 // Cómo va:
-//   - Arriba están tus 3 vidas, la barra del jefe y 6 ladrillos: uno por
+//   - Arriba están la barra del jefe y 6 ladrillos (los corazones de tus
+//     vidas los dibuja AvisoVidas, como en todos los mundos): un ladrillo por
 //     fase, con un dibujo del mundo al que te mandará el virus.
 //   - En cada fase el caballo ataca una y otra vez. Tras dos ataques aparece
 //     la bola gorda en lo alto: subes por los chips de la pared, saltas a
@@ -20,7 +21,11 @@ using UnityEngine.UI;                  // Text
 //   - Tras la sexta fase la madera se rompe: sale el virus (un espectro
 //     verde con garras que flota) y lo rematas a espadazos.
 //
-// Si te quedas sin vidas, la fase vuelve a empezar (sin perder lo que llevas).
+// Si te quedas sin vidas, lo decide Vidas:
+//   - Fácil: si eliges seguir, la fase vuelve a empezar (aquí mismo, o
+//     volviendo del reto con Reto.Fallado).
+//   - Medio: si eliges seguir, vuelves a la fase 1.
+//   - Difícil e infierno: vuelves al menú.
 // Como en el resto del juego, nada usa la física de Unity: son cuentas con
 // rectángulos (Piezas.Choca).
 
@@ -44,6 +49,17 @@ public class Jefe : MonoBehaviour
     [SerializeField] private Sprite[] perrillo = new Sprite[2];
     [SerializeField] private Sprite[] barril = new Sprite[2];
     [SerializeField] private Sprite[] virus = new Sprite[2];
+    [Tooltip("Los 4 dibujos de la moneda girando (los de Salto).")]
+    [SerializeField] private Sprite[] moneda = new Sprite[4];
+
+    [Header("La llegada (después del gólem de Reino)")]
+    [Tooltip("Un recuerdo de cada mundo: pelota (Rebote), nave (Enjambre), Error (Laberinto), moneda (Salto) y el cubo con gorro (Reino). El de Muro son ladrillos de colores.")]
+    [SerializeField] private Sprite pelotaRebote;
+    [SerializeField] private Sprite naveEnjambre;
+    [SerializeField] private Sprite errorLaberinto;
+    [SerializeField] private Sprite monedaSalto;
+    [SerializeField] private Sprite cuboReino;
+    [TextArea] [SerializeField] private string fraseRecuerdos = "> Todo ese conocimiento...\n> ahora es mío.";
 
     [Header("Textos")]
     [TextArea] [SerializeField] private string fraseInicio = "> Por fin, cara a cara.\n> Bueno... cara a caballo.";
@@ -52,26 +68,33 @@ public class Jefe : MonoBehaviour
     [TextArea] [SerializeField] private string fraseQueEres = "¿Qué eres?";
     [TextArea] [SerializeField] private string fraseSoyTroyano = "> Soy un troyano.";
     [TextArea] [SerializeField] private string fraseMano = "Me la agarras con la mano.";
+    [TextArea] [SerializeField] private string fraseRisa = "¡Jajajajajaja!";
+    [TextArea] [SerializeField] private string fraseTonto = "> Ahora entiendo lo de los PNG.\n> Eres muy tonto.";
+    [Tooltip("Lo dice cuando has esquivado los primeros ataques y sale la bola por primera vez.")]
     [TextArea] [SerializeField] private string fraseBola ="> ¿Ves esa bola de ahí arriba?\n> Ni se te ocurra cogerla.";
     [Tooltip("Lo que dice el virus al darle, antes de mandarte a cada reto.")]
     [TextArea] [SerializeField] private string[] frasesReto =
     {
-        "> ¡Au! ¿Te acuerdas de Rebote?\n> Pues ahora las palas van al revés.",
-        "> ¡Ay! Vamos al Muro...\n> pero visto desde mi lado.",
-        "> ¡Grr! Al Enjambre. Cada bicho\n> que rompas se parte en dos.",
+        "> ¡Au! ¿Te gustó ser un palo?\n> Vamos a darle un girito.",
+        "> ¡Ay! De vuelta al de los ladrillos.\n> Cuidado, no te baje la sangre al cerebro.",
+        "> ¡Grr! A las navecitas.\n> También con una pequeña sorpresita.",
         "> ¡Basta! Al Laberinto, 30 segundos.\n> Mis Error ya saben saltar.",
         "> ¡Para! A las islas. El suelo se borra\n> y no te fíes de lo que no ves.",
-        "> ¡NO! Mi gólem te espera en la cueva.\n> Y esta vez, sin frenos.",
+        "> ¡NO! Mi gólem te espera en la cueva.\n> Y esta vez, sin piedad.",
     };
-    [Tooltip("Lo que dice al volver de cada reto (del 1 al 5).")]
+    [Tooltip("Lo que dice al volver de cada reto (del 1 al 5). Vacío: no dice nada.")]
     [TextArea] [SerializeField] private string[] frasesVuelta =
     {
-        "> Has ganado al Pong. Qué original.",
-        "> Boca abajo y ni te has mareado...",
+        "",
+        "> ¿Cómo llevas el mareo?",
         "> ¿Ni partiéndolos en dos? Vale.",
         "> Mis Error necesitan más práctica.",
-        "> Hasta sin suelo... Me estás enfadando.",
+        "> Ese era difícil...\n> Me estás sorprendiendo.",
     };
+    [Tooltip("Lo que dice al volver de un reto que has fallado (medio y difícil).")]
+    [TextArea] [SerializeField] private string fraseFallo = "> ¿Ya está? Pues otra vez esta fase.";
+    [Tooltip("Lo que dice cuando vuelves a la fase 1 por quedarte sin vidas.")]
+    [TextArea] [SerializeField] private string fraseOtraVez = "> ¿Otra vez tú? Empezamos de cero.";
     [TextArea] [SerializeField] private string[] frasesPerrillo =
     {
         "> ¡Sal, Perrillo!",
@@ -86,7 +109,7 @@ public class Jefe : MonoBehaviour
     [TextArea] [SerializeField] private string fraseProtaFinal = "¿Agradecido? ¿Por qué...?";
 
     [Tooltip("Escena que se carga al acabar la pelea: el despertar en tu cuarto.")]
-    [SerializeField] private string escenaFinal = "Final";
+    [SerializeField] private string escenaFinal = "09_Final";
 
     // --- El escenario (en píxeles; el centro de la pantalla es 0, 0).
     public const float SueloY = -97f;        // La parte de arriba del suelo.
@@ -114,7 +137,6 @@ public class Jefe : MonoBehaviour
     private static readonly Vector2 Inicio = new Vector2(-120f, SueloY + 9.5f);
 
     private static readonly Color Rojo = new Color32(232, 88, 74, 255);
-    private static readonly Color RojoOscuro = new Color32(90, 30, 40, 255);
     private static readonly Color Verde = new Color32(72, 181, 111, 255);
     private static readonly Color VerdeClaro = new Color32(159, 232, 184, 255);
     private static readonly Color Crema = new Color32(240, 228, 200, 255);
@@ -132,7 +154,7 @@ public class Jefe : MonoBehaviour
     private Camera camara;
     private Interferencia interferencia;
     private SpriteRenderer dibujoCaballo, dibujoBola, fundido, barra, dibujoVirus;
-    private SpriteRenderer[] dibujoLadrillos, dibujoVidas;
+    private SpriteRenderer[] dibujoLadrillos;
     private Vector2 desplazamientoCaballo;   // Para que se mueva al pisotear o al fallar.
     private Corredor ataques;          // Aquí corren los ataques: así se cortan todos de golpe.
     private Coroutine hablando;
@@ -168,15 +190,13 @@ public class Jefe : MonoBehaviour
             dibujoLadrillos[i].enabled = i >= Reto.FasesHechas;
         }
 
-        // La barra del jefe y tus vidas.
+        // La barra del jefe.
         Rect(new Vector2(0f, 124f), new Vector2(200f, 6f), new Color32(27, 26, 32, 255), 30, "BarraFondo");
         barra = Rect(new Vector2(0f, 124f), new Vector2(198f, 4f), Rojo, 31, "Barra");
         Barra();
-        dibujoVidas = new SpriteRenderer[jugador.VidasMaximas];
-        for (int i = 0; i < dibujoVidas.Length; i++)
-        {
-            dibujoVidas[i] = Rect(new Vector2(-228.5f + 10f * i, 124f), new Vector2(7f, 6f), Rojo, 30, "Vida");
-        }
+
+        // En fácil, al quedarte sin vidas Vidas nos pide repetir la fase aquí.
+        Vidas.ReintentoLocal = Vencido;
 
         dibujoBola = Piezas.Crear(bola, Color.white, 25, transform, "Bola");
         dibujoBola.enabled = false;
@@ -218,11 +238,12 @@ public class Jefe : MonoBehaviour
         Piezas.Rectangulo(barra, new Vector2(-99f + ancho / 2f, 124f), new Vector2(Mathf.Max(ancho, 1f), 4f));
     }
 
-    public void ActualizarVidas()
+    private void OnDestroy()
     {
-        for (int i = 0; i < dibujoVidas.Length; i++)
+        // Al salir de la escena nos borramos: ya no hay fase que repetir.
+        if (Vidas.ReintentoLocal == (System.Action)Vencido)
         {
-            dibujoVidas[i].color = i < jugador.Vidas ? Rojo : RojoOscuro;
+            Vidas.ReintentoLocal = null;
         }
     }
 
@@ -236,13 +257,27 @@ public class Jefe : MonoBehaviour
             yield break;
         }
 
-        if (Reto.FasesHechas == 0)
+        if (Reto.Fallado)
+        {
+            // Te has quedado sin vidas en un reto (fácil): repites esa fase.
+            Reto.Fallado = false;
+            yield return Vuelta(fraseFallo);
+        }
+        else if (Reto.FasesHechas > 0)
+        {
+            int i = Reto.FasesHechas - 1;
+            yield return Vuelta(i < frasesVuelta.Length ? frasesVuelta[i] : null);
+        }
+        else if (!Reto.Presentado)
         {
             yield return Presentacion();
+            Reto.Presentado = true;
         }
         else
         {
-            yield return Vuelta();
+            // Ya os conocéis: te has quedado sin vidas y vuelves a la fase 1.
+            yield return Fundir(1f, 0f, 0.6f);
+            yield return dialogo.Virus(fraseOtraVez);
         }
 
         fase = Reto.FasesHechas + 1;
@@ -251,6 +286,7 @@ public class Jefe : MonoBehaviour
 
     private IEnumerator Presentacion()
     {
+        yield return Llegada();
         yield return Fundir(1f, 0f, 0.8f);
         yield return new WaitForSeconds(0.4f);
         yield return dialogo.Virus(fraseInicio);
@@ -258,11 +294,156 @@ public class Jefe : MonoBehaviour
         yield return dialogo.Protagonista(fraseQueEres);
         yield return dialogo.Virus(fraseSoyTroyano);
         yield return dialogo.Protagonista(fraseMano);
-        yield return dialogo.Virus(fraseBola);
+        yield return dialogo.Protagonista(fraseRisa);
+        yield return dialogo.Virus(fraseTonto);
     }
 
-    // Vuelves de un reto: el fallo verde se va apagando.
-    private IEnumerator Vuelta()
+    // ------------------------------------------------------------ la llegada
+
+    // Lo primero que ves al llegar desde Reino. Todo está a oscuras y con
+    // fallos verdes. Van apareciendo en corro recuerdos de cada mundo
+    // (palas, ladrillos, la nave, un Error, una moneda y tu cubo con gorro),
+    // giran cada vez más deprisa y, cuando aparece el caballo, se los traga
+    // uno a uno por la trampilla de la barriga. Entonces se enciende la luz.
+    // Todo va por encima del fundido (orden 510 en adelante).
+    private IEnumerator Llegada()
+    {
+        const int Orden = 510;
+        Vector2 centro = new Vector2(-60f, 5f);
+        SetFundido(1f);
+        interferencia.Intensidad = 0.35f;
+
+        // El caballo, de momento, es una sombra invisible delante del fundido.
+        dibujoCaballo.sortingOrder = Orden - 1;
+        dibujoCaballo.color = new Color(0f, 0f, 0f, 0f);
+
+        // 1. Aparecen los recuerdos, uno a uno, en corro.
+        List<Transform> recuerdos = new List<Transform>();
+        const int Cuantos = 6;
+        for (int i = 0; i < Cuantos; i++)
+        {
+            Transform r = Recuerdo(i, Orden);
+            float a = i * Mathf.PI * 2f / Cuantos + Mathf.PI / 2f;
+            r.position = centro + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 70f;
+            recuerdos.Add(r);
+            Trocitos(r.position, VerdeClaro, 6, Orden + 5);
+            // Aparece de golpe y se encoge a su tamaño (escala 2: se ve bien).
+            for (float t = 0f; t < 0.3f; t += Time.deltaTime)
+            {
+                float k = Mathf.Lerp(3f, 2f, t / 0.3f);
+                r.localScale = new Vector3(k, k, 1f);
+                yield return null;
+            }
+            r.localScale = new Vector3(2f, 2f, 1f);
+            yield return new WaitForSeconds(0.15f);
+        }
+
+        // 2. Giran cada vez más deprisa y se juntan. Mientras, el virus habla
+        // y el caballo va saliendo de la oscuridad.
+        Coroutine frase = StartCoroutine(dialogo.Virus(fraseRecuerdos));
+        float giro = 0f;
+        for (float t = 0f; t < 2.4f; t += Time.deltaTime)
+        {
+            float k = t / 2.4f;
+            giro += Mathf.Lerp(1f, 7f, k) * Time.deltaTime;
+            float radio = Mathf.Lerp(70f, 34f, k);
+            for (int i = 0; i < Cuantos; i++)
+            {
+                float a = i * Mathf.PI * 2f / Cuantos + Mathf.PI / 2f + giro;
+                recuerdos[i].position = Redondo(centro + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radio);
+            }
+            dibujoCaballo.color = new Color(0.12f, 0.35f, 0.2f, Mathf.Clamp01(k * 1.5f));   // Una silueta verde.
+            interferencia.Intensidad = Mathf.Lerp(0.35f, 0.7f, k);
+            yield return null;
+        }
+
+        // 3. El caballo se los traga uno a uno por la trampilla.
+        for (int i = 0; i < Cuantos; i++)
+        {
+            Transform r = recuerdos[i];
+            Vector2 desde = r.position;
+            for (float t = 0f; t < 0.18f; t += Time.deltaTime)
+            {
+                float k = t / 0.18f;
+                r.position = Redondo(Vector2.Lerp(desde, Trampilla, k * k));   // Acelera al final.
+                float s = Mathf.Lerp(2f, 0.5f, k);
+                r.localScale = new Vector3(s, s, 1f);
+                // Los demás siguen girando.
+                giro += 7f * Time.deltaTime;
+                for (int j = i + 1; j < Cuantos; j++)
+                {
+                    float a = j * Mathf.PI * 2f / Cuantos + Mathf.PI / 2f + giro;
+                    recuerdos[j].position = Redondo(centro + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 34f);
+                }
+                yield return null;
+            }
+            Destroy(r.gameObject);
+            temblor = 0.12f;
+            Trocitos(Trampilla, Verde, 5, Orden + 5);
+            // Con cada recuerdo, el caballo se ve un poco más.
+            float luz = (i + 1f) / Cuantos;
+            dibujoCaballo.color = Color.Lerp(new Color(0.12f, 0.35f, 0.2f, 1f), Color.white, luz);
+        }
+        yield return frase;
+
+        // 4. Un último temblor y el caballo vuelve a su sitio de siempre.
+        temblor = 0.4f;
+        yield return new WaitForSeconds(0.5f);
+        dibujoCaballo.color = Color.white;
+        dibujoCaballo.sortingOrder = 10;
+        for (float t = 0f; t < 0.6f; t += Time.deltaTime)
+        {
+            interferencia.Intensidad = Mathf.Lerp(0.7f, 0f, t / 0.6f);
+            yield return null;
+        }
+        interferencia.Intensidad = 0f;
+    }
+
+    private static Vector2 Redondo(Vector2 v)
+    {
+        return new Vector2(Mathf.Round(v.x), Mathf.Round(v.y));
+    }
+
+    // Un recuerdo de un mundo, hecho de piezas. Se construye en el centro
+    // del mundo y luego se mueve entero.
+    private Transform Recuerdo(int cual, int orden)
+    {
+        Transform r = new GameObject("Recuerdo").transform;
+        r.SetParent(transform, false);
+        switch (cual)
+        {
+            case 0:   // Rebote: una pala y la pelota.
+                Pieza(r, Rect(new Vector2(-5f, 0f), new Vector2(3f, 16f), Crema, orden, "Pala"));
+                Pieza(r, PiezaDibujo(pelotaRebote, new Vector2(3f, 0f), orden));
+                break;
+            case 1:   // Muro: tres ladrillos.
+                Pieza(r, Rect(new Vector2(-5f, 3f), new Vector2(9f, 4f), new Color32(232, 88, 74, 255), orden, "Ladrillo"));
+                Pieza(r, Rect(new Vector2(5f, 3f), new Vector2(9f, 4f), new Color32(242, 193, 78, 255), orden, "Ladrillo"));
+                Pieza(r, Rect(new Vector2(0f, -2f), new Vector2(9f, 4f), new Color32(111, 214, 176, 255), orden, "Ladrillo"));
+                break;
+            case 2: Pieza(r, PiezaDibujo(naveEnjambre, Vector2.zero, orden)); break;
+            case 3: Pieza(r, PiezaDibujo(errorLaberinto, Vector2.zero, orden)); break;
+            case 4: Pieza(r, PiezaDibujo(monedaSalto, Vector2.zero, orden)); break;
+            default: Pieza(r, PiezaDibujo(cuboReino, Vector2.zero, orden)); break;
+        }
+        return r;
+    }
+
+    private SpriteRenderer PiezaDibujo(Sprite s, Vector2 centro, int orden)
+    {
+        SpriteRenderer d = Piezas.Crear(s != null ? s : cuadrado, Color.white, orden, transform, "Pieza");
+        d.transform.position = centro;
+        return d;
+    }
+
+    // Mete una pieza dentro del recuerdo sin moverla de donde está.
+    private static void Pieza(Transform recuerdo, SpriteRenderer pieza)
+    {
+        pieza.transform.SetParent(recuerdo, true);
+    }
+
+    // Vuelves de un reto: el fallo verde se va apagando y el virus dice "frase".
+    private IEnumerator Vuelta(string frase)
     {
         SetFundido(0f);
         for (float t = 0f; t < 0.8f; t += Time.deltaTime)
@@ -271,10 +452,9 @@ public class Jefe : MonoBehaviour
             yield return null;
         }
         interferencia.Intensidad = 0f;
-        int i = Reto.FasesHechas - 1;
-        if (i >= 0 && i < frasesVuelta.Length)
+        if (!string.IsNullOrEmpty(frase))
         {
-            yield return dialogo.Virus(frasesVuelta[i]);
+            yield return dialogo.Virus(frase);
         }
     }
 
@@ -371,10 +551,15 @@ public class Jefe : MonoBehaviour
             }
             hechos++;
 
-            // Tras dos ataques, sale la bola.
+            // Tras dos ataques, sale la bola. En la fase 1 el virus te avisa
+            // (así sabes que existe).
             if (hechos == 2 && !bolaFuera)
             {
                 SacarBola();
+                if (fase == 1)
+                {
+                    yield return dialogo.Virus(fraseBola);
+                }
             }
             yield return new WaitForSeconds(fase == 6 ? 0.45f : 0.9f);
         }
@@ -476,7 +661,8 @@ public class Jefe : MonoBehaviour
         // Aviso: una línea roja que parpadea por donde pasará.
         SpriteRenderer linea = Rect(new Vector2((desde + ParedX) / 2f, y), new Vector2(desde - ParedX, 1f), Rojo, 14, "Aviso");
         efimeros.Add(linea.gameObject);
-        for (float t = 0f; t < 0.8f; t += Time.deltaTime)
+        // Un buen rato de aviso, para que dé tiempo a ponerse a salvo.
+        for (float t = 0f; t < 1.3f; t += Time.deltaTime)
         {
             linea.enabled = (int)(t * 10f) % 2 == 0;
             yield return null;
@@ -494,7 +680,7 @@ public class Jefe : MonoBehaviour
         // Ida.
         while (punta > ParedX)
         {
-            punta = Mathf.Max(ParedX, punta - 520f * Time.deltaTime);
+            punta = Mathf.Max(ParedX, punta - 360f * Time.deltaTime);   // La ida, más lenta.
             ColocarCadena(cadena, eslabones, gancho, desde, punta, y);
             yield return null;
         }
@@ -636,6 +822,50 @@ public class Jefe : MonoBehaviour
             MoverVirus(Time.deltaTime);
         }
         DibujarCaballo();
+        Monedas();
+    }
+
+    // ------------------------------------------------------------ monedas
+
+    private readonly List<MonedaEnjambre> monedas = new List<MonedaEnjambre>();
+    private float relojMoneda = 5f;   // Segundos hasta la siguiente.
+
+    // Como en los mundos normales: de vez en cuando sale una moneda por la
+    // sala, a una altura a la que llegas saltando. Si tardas, se va.
+    private void Monedas()
+    {
+        for (int i = monedas.Count - 1; i >= 0; i--)
+        {
+            MonedaEnjambre m = monedas[i];
+            if (jugador.Controlable && Piezas.Choca(m.Posicion, MonedaEnjambre.Tam, jugador.Posicion, jugador.Tam))
+            {
+                Trocitos(m.Posicion, new Color32(242, 193, 78, 255), 4);
+                Progreso.Ganar(1);   // Se guarda para siempre.
+                Destroy(m.gameObject);
+                monedas.RemoveAt(i);
+            }
+            else if (m.Caducada)
+            {
+                Destroy(m.gameObject);
+                monedas.RemoveAt(i);
+            }
+        }
+
+        if (!jugador.Controlable || moneda == null || moneda.Length == 0 || moneda[0] == null || monedas.Count >= 2)
+        {
+            return;
+        }
+        relojMoneda -= Time.deltaTime;
+        if (relojMoneda > 0f)
+        {
+            return;
+        }
+        relojMoneda = Random.Range(6f, 10f);
+        Vector2 sitio = new Vector2(Mathf.Round(Random.Range(-200f, 140f)), SueloY + Random.Range(12f, 60f));
+        MonedaEnjambre nueva = new GameObject("Moneda").AddComponent<MonedaEnjambre>();
+        nueva.transform.SetParent(transform, false);
+        nueva.Preparar(moneda, sitio, 8f, 1f);
+        monedas.Add(nueva);
     }
 
     // Un espadazo tuyo. "golpe" es el número de espadazo: cada cosa solo
@@ -705,7 +935,8 @@ public class Jefe : MonoBehaviour
 
     // ------------------------------------------------------------ perder
 
-    // Te has quedado sin vidas: la fase vuelve a empezar.
+    // Te has quedado sin vidas en fácil: la fase vuelve a empezar (Vidas ya
+    // te ha llenado los corazones).
     public void Vencido()
     {
         if (!reintentando && !golpeado && !virusSuelto)
@@ -725,8 +956,6 @@ public class Jefe : MonoBehaviour
         bolaFuera = false;
         dibujoBola.enabled = false;
         jugador.ConBola = false;
-        jugador.Curar();
-        ActualizarVidas();
         jugador.Colocar(Inicio);
         yield return Fundir(1f, 0f, 0.5f);
         jugador.Controlable = true;
@@ -879,11 +1108,11 @@ public class Jefe : MonoBehaviour
         hablando = StartCoroutine(dialogo.Virus(frase));
     }
 
-    private void Trocitos(Vector2 centro, Color color, int cuantos)
+    private void Trocitos(Vector2 centro, Color color, int cuantos, int orden = 40)
     {
         for (int k = 0; k < cuantos; k++)
         {
-            SpriteRenderer r = Piezas.Crear(cuadrado, color, 40, transform, "Trocito");
+            SpriteRenderer r = Piezas.Crear(cuadrado, color, orden, transform, "Trocito");
             r.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
             float a = Random.value * Mathf.PI * 2f;
             Vector2 v = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(50f, 120f) + new Vector2(0f, 40f);

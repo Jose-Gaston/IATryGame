@@ -49,10 +49,14 @@ public abstract class NivelSalto : MonoBehaviour
 
     protected readonly List<EnemigoSalto> enemigos = new List<EnemigoSalto>();
     protected readonly List<Moneda> monedas = new List<Moneda>();
+
+    // Píxeles que la cámara puede ir más a la izquierda de "limiteIzquierdo"
+    // (para el rincón secreto de NivelIslas). Los decorados lejanos siguen
+    // contando desde "limiteIzquierdo", así no se mueven de su sitio.
+    protected float extraIzquierda;
     private readonly List<(Transform t, float x, float factor)> paralaje = new List<(Transform, float, float)>();
     private Camera camara;
     private SpriteRenderer fundido;
-    private int cogidas;
 
     // ------------------------------------------------------------ lo que pone cada nivel
 
@@ -234,7 +238,7 @@ public abstract class NivelSalto : MonoBehaviour
             if (m != null && Piezas.Choca(jugador.Posicion, jugador.Tam, m.Posicion, Moneda.Tam))
             {
                 m.Coger();
-                cogidas++;
+                Progreso.SumarMoneda();   // Se guardan para siempre.
                 EscribirContador();
             }
         }
@@ -261,7 +265,7 @@ public abstract class NivelSalto : MonoBehaviour
     // La cámara sigue al jugador en horizontal, sin salirse del nivel.
     private void ColocarCamara()
     {
-        float x = Mathf.Clamp(jugador.Posicion.x, limiteIzquierdo + 240f, limiteDerecho - 240f);
+        float x = Mathf.Clamp(jugador.Posicion.x, limiteIzquierdo - extraIzquierda + 240f, limiteDerecho - 240f);
         CamaraX = Mathf.Round(x);
         camara.transform.position = new Vector3(CamaraX, 0f, -10f);
         foreach ((Transform t, float baseX, float factor) in paralaje)
@@ -280,7 +284,7 @@ public abstract class NivelSalto : MonoBehaviour
 
     private void EscribirContador()
     {
-        contador.text = "x" + cogidas;
+        contador.text = "x" + Progreso.Monedas;   // Todas las que llevas en el juego.
     }
 
     // ------------------------------------------------------------ fundidos

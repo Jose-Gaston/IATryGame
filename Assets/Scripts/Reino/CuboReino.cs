@@ -25,7 +25,6 @@ public class CuboReino : MonoBehaviour
     [SerializeField] private float esperaTajo = 0.32f;
     [Tooltip("Segundos que no te pueden dar después de que te den.")]
     [SerializeField] private float inmunidad = 1.2f;
-    [SerializeField] private int vidasMaximas = 3;
 
     private SpriteRenderer dibujo;
     private SpriteRenderer dibujoTajo;
@@ -46,8 +45,6 @@ public class CuboReino : MonoBehaviour
 
     public bool Controlable { get; set; }
     public bool TieneEspada { get; set; }
-    public int Vidas { get; private set; }
-    public int VidasMaximas => vidasMaximas;
     public Vector2 Posicion => posicion;
     // La caja de choque es solo la base del cubo: así puede pasar "por detrás" de las cosas.
     public Vector2 Tam { get; } = new Vector2(10f, 6f);
@@ -62,7 +59,6 @@ public class CuboReino : MonoBehaviour
     private void Awake()
     {
         Preparar();
-        Vidas = vidasMaximas;
     }
 
     // El dibujo puede hacer falta antes de nuestro Awake (si el nivel nos coloca antes).
@@ -91,30 +87,19 @@ public class CuboReino : MonoBehaviour
         Dibujar();
     }
 
-    public void Curar()
-    {
-        Vidas = vidasMaximas;
-        inmune = 0f;
-    }
-
-    // Te ha dado algo que está en "desde": pierdes un corazón y sales despedido.
+    // Te ha dado algo que está en "desde": pierdes una vida y sales despedido.
     public void Golpe(Vector2 desde)
     {
         if (Inmune || !Controlable)
         {
             return;
         }
-        Vidas--;
         inmune = inmunidad;
         Vector2 lejos = posicion - desde;
         empujon = (lejos.sqrMagnitude > 0.01f ? lejos.normalized : -mira) * 150f;
         tiempoEmpujon = 0.15f;
-        reino.ActualizarCorazones();
         reino.Temblar(0.12f);
-        if (Vidas <= 0)
-        {
-            reino.Vencido();
-        }
+        Vidas.Perder();
     }
 
     private void Update()
@@ -175,8 +160,30 @@ public class CuboReino : MonoBehaviour
 
     private void LeerControles(out Vector2 dir, out bool pega)
     {
+        // Con la pausa abierta (o con el dedo aún apoyado tras tocar su botón)
+        // no hacemos caso a nada.
+        if (Pausa.Bloquea)
+        {
+            dir = Vector2.zero;
+            pega = false;
+            dedoStick = -1;       // Al volver, el joystick empieza de cero.
+            ratonStick = false;
+            return;
+        }
+
         dir = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         pega = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E);
+
+        // En el móvil: joystick y botón de espada en pantalla (el botón solo
+        // sale cuando ya tienes la espada; en Reino no se salta).
+        ControlesMovil.Mostrar(false, TieneEspada);
+        if (ControlesMovil.Activo)
+        {
+            dir += ControlesMovil.Eje;
+            pega |= ControlesMovil.AtaquePulsado;
+            if (dir.sqrMagnitude > 1f) dir.Normalize();
+            return;
+        }
 
         // Dedos: la mitad izquierda es el joystick y la derecha, el botón de pegar.
         if (Input.touchCount > 0)

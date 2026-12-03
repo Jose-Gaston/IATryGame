@@ -41,9 +41,25 @@ public class Cubo : MonoBehaviour
     // Ya has pulsado algo: la partida (y el reloj) empieza de verdad.
     public bool EnMarcha => deseada != Vector2Int.zero;
 
+    // ¿Lleva skin? Las skins tienen cara: en vez de dibujos de subir y
+    // bajar, giramos el dibujo de lado para que la boca mire a donde va.
+    private bool conSkin;
+
     private void Awake()
     {
         dibujo = GetComponent<SpriteRenderer>();
+
+        // Con una skin de cubo puesta, cambiamos los seis dibujos (tres de
+        // lado y tres de arriba: boca cerrada, entreabierta y abierta).
+        if (Skins.DibujoPuesto(GrupoSkin.Cubo, "Derecha_0") != null)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                derecha[i] = Skins.DibujoPuesto(GrupoSkin.Cubo, "Derecha_" + i);
+                arriba[i] = Skins.DibujoPuesto(GrupoSkin.Cubo, "Arriba_" + i);
+            }
+            conSkin = true;
+        }
         Colocar(Mapa.Salida);   // Abajo del todo, lejos de la casa.
     }
 
@@ -55,10 +71,12 @@ public class Cubo : MonoBehaviour
         Dibujar();
     }
 
-    // Te ha pillado un Error: parpadeas y durante un rato no te pueden pillar.
+    // Te ha pillado un Error: pierdes una vida, parpadeas y durante un rato
+    // no te pueden pillar.
     public void Golpe()
     {
         inmune = inmunidad;
+        Vidas.Perder();
     }
 
     private void Update()
@@ -79,6 +97,13 @@ public class Cubo : MonoBehaviour
 
     private void LeerControles()
     {
+        // Con la pausa abierta (o con el dedo aún apoyado tras tocar su botón)
+        // no hacemos caso a nada.
+        if (Pausa.Bloquea)
+        {
+            return;
+        }
+
         // Teclado: la última flecha pulsada manda.
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
@@ -166,9 +191,22 @@ public class Cubo : MonoBehaviour
         // Abre y cierra la boca siempre, también parado: así parece vivo.
         int boca = PasoLaberinto.Boca(animacion);
         bool horizontal = direccion.x != 0;
-        dibujo.sprite = horizontal ? derecha[boca] : arriba[boca];
-        dibujo.flipX = direccion == Vector2Int.left;
-        dibujo.flipY = direccion == Vector2Int.down;
+        if (conSkin)
+        {
+            // Siempre el dibujo de lado (boca a la derecha), girado: 90° para
+            // subir, -90° para bajar. A la izquierda, espejo sin girar.
+            dibujo.sprite = derecha[boca];
+            dibujo.flipY = false;
+            dibujo.flipX = direccion == Vector2Int.left;
+            float giro = direccion == Vector2Int.up ? 90f : direccion == Vector2Int.down ? -90f : 0f;
+            transform.localRotation = Quaternion.Euler(0f, 0f, giro);
+        }
+        else
+        {
+            dibujo.sprite = horizontal ? derecha[boca] : arriba[boca];
+            dibujo.flipX = direccion == Vector2Int.left;
+            dibujo.flipY = direccion == Vector2Int.down;
+        }
 
         // Parpadea mientras es inmune.
         dibujo.enabled = inmune <= 0f || (int)(inmune * 10f) % 2 == 0;

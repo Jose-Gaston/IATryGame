@@ -18,10 +18,18 @@ public static class Reto
     // 1 = Rebote, 2 = Muro, 3 = Enjambre, 4 = Laberinto, 5 = Salto, 6 = Reino.
     public static int Mundo = 0;
 
+    // ¿Ya se ha visto la presentación del jefe? Si vuelves a la fase 1 tras
+    // quedarte sin vidas, no se repite.
+    public static bool Presentado = false;
+
+    // ¿Vuelves al jefe porque has fallado un reto? (Medio y difícil.) El
+    // jefe lo usa para decir otra cosa en vez de felicitarte.
+    public static bool Fallado = false;
+
     // El nombre de la escena de cada mundo. El hueco 0 no se usa.
     public static readonly string[] Escenas =
     {
-        "", "Rebote", "Muro", "Enjambre", "Laberinto", "Salto", "Reino",
+        "", "01_Rebote", "02_Muro", "03_Enjambre", "04_Laberinto", "05_Salto", "07_Reino",
     };
 
     // ¿Estás jugando el reto de este mundo? Lo pregunta cada mundo para
@@ -48,7 +56,7 @@ public static class Reto
             return;
         }
         Mundo = 0;
-        SceneManager.LoadScene("Jefe");
+        SceneManager.LoadScene("08_Jefe");
     }
 
     // Lo deja todo como al empezar el juego (los atajos de prueba lo usan).
@@ -56,5 +64,7 @@ public static class Reto
     {
         FasesHechas = 0;
         Mundo = 0;
+        Presentado = false;
+        Fallado = false;
     }
 }

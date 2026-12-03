@@ -10,10 +10,8 @@ public class Partido : MonoBehaviour
 
     [Header("Velocidad")]
     [Tooltip("Píxeles por segundo de la pelota al empezar.")]
-    [SerializeField] private float velocidadInicial = 150f;
+    [SerializeField] private float velocidadInicial = 180f;
 
-    [Tooltip("Cuánto más rápida va por cada punto que marcas.")]
-    [SerializeField] private float aumentoPorPunto = 12f;
 
     [Header("Saque")]
     [Tooltip("Segundos de espera antes de cada saque.")]
@@ -29,6 +27,8 @@ public class Partido : MonoBehaviour
     [Header("Final")]
     [Tooltip("Puntos que hay que marcar para ganar.")]
     [SerializeField] private int puntosParaGanar = 5;
+    [Tooltip("Puntos que te tiene que hacer el rival para quitarte una vida.")]
+    [SerializeField] private int puntosParaPerder = 10;
     [SerializeField] private RoturaRival rotura;
 
     // Los puntos también se ven aquí, en el Inspector, mientras juegas.
@@ -42,6 +42,12 @@ public class Partido : MonoBehaviour
         if (Reto.En(1))
         {
             puntosParaGanar = 1;
+        }
+
+        // En el modo minijuegos no se gana nunca: se juega hasta fallar.
+        if (Minijuegos.Activo)
+        {
+            puntosParaGanar = int.MaxValue;
         }
 
         pelota.Colocar();
@@ -88,10 +94,12 @@ public class Partido : MonoBehaviour
     {
         puntosRival++;
 
-        // Si el rival llega antes a los puntos para ganar, la partida vuelve a empezar.
-        // Cuando hagamos las vidas, aquí también perderás una.
-        if (puntosRival >= puntosParaGanar)
+        // Si el rival te hace 10 puntos, pierdes una vida y el marcador
+        // vuelve a 0. En el reto del jefe cada punto cuenta como un golpe.
+        if (puntosRival >= puntosParaPerder || Reto.En(1) || Minijuegos.Activo
+            || Vidas.Modo == Dificultad.Infierno)
         {
+            Vidas.Perder();
             puntosJugador = 0;
             puntosRival = 0;
         }
@@ -129,8 +137,9 @@ public class Partido : MonoBehaviour
         pelota.Colocar();
         yield return new WaitForSeconds(esperaSaque);
 
-        // Con 0 puntos va a 150, con 1 a 162, con 2 a 174...
-        float velocidad = velocidadInicial + aumentoPorPunto * puntosJugador;
-        pelota.Sacar(lado, velocidad);
+        // Cada saque (o sea, después de cada punto, lo marque quien lo marque)
+        // vuelve a la velocidad de salida. Lo que acelera es cada toque de
+        // pala: eso lo lleva la propia pelota.
+        pelota.Sacar(lado, velocidadInicial);
     }
 }

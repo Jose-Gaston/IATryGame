@@ -26,12 +26,14 @@ public class PalaJugador : MonoBehaviour
     private void Start()
     {
         y = transform.position.y;
+        // Si llevas una skin de pala (borrador, ketchup...), se pone ahora.
+        Skins.PonerEnPala(GetComponent<SpriteRenderer>(), GrupoSkin.Rebote);
     }
 
     private void Update()
     {
-        // Si el juego está en pausa, no nos movemos.
-        if (Time.timeScale == 0f)
+        // Si el juego está en pausa (o acabas de tocar el botón de pausa), no nos movemos.
+        if (Time.timeScale == 0f || Pausa.Bloquea)
         {
             return;
         }

@@ -3,7 +3,7 @@ using UnityEngine;  // Lo básico de Unity
 // Tu nave. Se mueve a izquierda y derecha como la pala del Muro (teclado,
 // o siguiendo el dedo o el ratón) y dispara sola cada 0,35 segundos.
 // Si te dan, parpadea y durante 2 segundos no te pueden volver a dar.
-// Cada 3 golpes pierdes una vida.
+// Cada golpe te quita una vida (Vidas).
 
 public class NaveJugador : MonoBehaviour
 {
@@ -21,9 +21,6 @@ public class NaveJugador : MonoBehaviour
 
     [Tooltip("Segundos entre disparo y disparo.")]
     [SerializeField] private float cadencia = 0.35f;
-
-    [Tooltip("Golpes que aguantas antes de perder una vida.")]
-    [SerializeField] private int golpesPorVida = 3;
 
     [Tooltip("Segundos que no te pueden dar después de un golpe.")]
     [SerializeField] private float inmunidad = 2f;
@@ -44,13 +41,19 @@ public class NaveJugador : MonoBehaviour
     private SpriteRenderer chispa2;
     private Vector2 posicion;
     private float reloj;              // Tiempo desde el último disparo.
-    private int golpes;
     private float inmune;             // Segundos de inmunidad que quedan.
 
     private void Awake()
     {
         dibujo = GetComponent<SpriteRenderer>();
         posicion = transform.position;
+
+        // La skin de la nave, si llevas una (mide lo mismo: 24 x 16).
+        Sprite skin = Skins.DibujoPuesto(GrupoSkin.Nave);
+        if (skin != null)
+        {
+            dibujo.sprite = skin;
+        }
 
         // Las chispas van debajo de los motores, de 2 x 2 píxeles. Son hijas
         // de la nave: al moverla, se mueven con ella.
@@ -71,7 +74,7 @@ public class NaveJugador : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f)
+        if (Time.timeScale == 0f || Pausa.Bloquea)
         {
             return;
         }
@@ -145,13 +148,7 @@ public class NaveJugador : MonoBehaviour
         }
 
         enjambre.Explotar(posicion, Naranja, 6);
-        golpes++;
-        if (golpes >= golpesPorVida)
-        {
-            golpes = 0;
-            // Aún no hay vidas en pantalla: de momento solo lo apuntamos.
-            Debug.Log("Enjambre: has perdido una vida.");
-        }
+        Vidas.Perder();
 
         inmune = inmunidad;
         return true;

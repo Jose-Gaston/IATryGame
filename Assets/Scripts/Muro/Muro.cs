@@ -15,6 +15,9 @@ public class Muro : MonoBehaviour
     [Tooltip("El objeto que tiene todos los ladrillos como hijos.")]
     [SerializeField] private Transform ladrillos;
 
+    [Tooltip("Cada cuántos ladrillos rotos ganas una moneda.")]
+    [SerializeField] private int ladrillosPorMoneda = 10;
+
     [SerializeField] private Transform pala;
 
     [Header("Velocidad")]
@@ -49,9 +52,6 @@ public class Muro : MonoBehaviour
     [Header("Final")]
     [SerializeField] private FinalMuro final;
 
-    [Header("Vidas")]
-    [Tooltip("Veces que se te pueden caer todas las bolas antes de perder una vida.")]
-    [SerializeField] private int pelotasPorVida = 3;
 
     // Los ladrillos que siguen en pie. Las pelotas los leen para ver si chocan.
     private readonly List<Transform> enPie = new List<Transform>();
@@ -70,6 +70,18 @@ public class Muro : MonoBehaviour
     // Dónde estaban los ladrillos rotos: ahí pondrá el bug sus agujeros.
     private readonly List<Vector2> sitiosRotos = new List<Vector2>();
 
+    // ---- Power-ups del modo minijuegos
+    private const float DuraEfecto = 8f;      // Disparar, velocidad y ralentizar.
+    private const float DuraPala = 10f;       // Pala grande o pequeña.
+    private const float CadaDisparo = 0.35f;
+    private float relojDisparar, relojVelocidad, relojPala, relojBala;
+    private SpriteRenderer dibujoEscudo;
+
+    // ¿Hay escudo bajo la pala? Lo leen las pelotas.
+    public bool Escudo => dibujoEscudo != null;
+    public float AlturaEscudo => pala.position.y - 12f;
+    public Vector2 MedioLadrillo => pelota.MedioLadrillo;
+
     private int total;        // Cuántos había al empezar.
     private bool bugEmpezado; // Para avisar del bug una sola vez.
     private float velocidad;  // La velocidad actual de todas las pelotas.
@@ -77,7 +89,6 @@ public class Muro : MonoBehaviour
     // Estos se ven en el Inspector mientras juegas.
     [SerializeField] private int rotos;
     [SerializeField] private int quedan;
-    [SerializeField] private int pelotasPerdidas;
 
     private IEnumerator Start()
     {
@@ -98,6 +109,7 @@ public class Muro : MonoBehaviour
 
         total = enPie.Count;
         quedan = total;
+        PelotaMuro.Multiplicador = 1f;   // Por si quedó cambiado de otra ronda.
 
         RepartirPowerUps();
 
@@ -196,6 +208,14 @@ public class Muro : MonoBehaviour
 
         rotos++;
         quedan = enPie.Count;
+        Minijuegos.Sumar();   // En el modo minijuegos, cada ladrillo es un punto.
+
+        // Cada 10 ladrillos rotos, una moneda (en los retos del jefe, no).
+        // "%" es el resto de dividir: 10 % 10 da 0, 20 % 10 también...
+        if (rotos % ladrillosPorMoneda == 0 && Progreso.DaMonedas)
+        {
+            Progreso.SumarMoneda();
+        }
 
         // La velocidad sube a saltos: cada vez que rompes otro 10 % del muro.
         // Con 40 ladrillos, un tramo son 4. "/" entre enteros quita los decimales:
@@ -257,6 +277,13 @@ public class Muro : MonoBehaviour
         }
         cayendo.Clear();
 
+        // En el modo minijuegos: otro muro, más rápido.
+        if (Minijuegos.Activo)
+        {
+            Minijuegos.Siguiente();
+            return;
+        }
+
         // En el reto, no hay nave: vuelves a la pelea final.
         if (Reto.En(2))
         {
@@ -278,26 +305,119 @@ public class Muro : MonoBehaviour
         PowerUpMuro icono = Instantiate(iconoPowerUp, donde, Quaternion.identity);
         icono.gameObject.SetActive(true);
         icono.Preparar(pala, this);
+        // En el modo minijuegos sale cualquiera (la doble bola, un poco más a menudo).
+        if (Minijuegos.Activo)
+        {
+            int r = Random.Range(0, 9);   // 0-8: 0, 1 y 2 = doble bola; el resto, uno de cada.
+            icono.Poner(r < 3 ? PowerUpMuro.Tipo.Doble : (PowerUpMuro.Tipo)(r - 2));
+        }
         cayendo.Add(icono);
     }
 
-    // La llama el icono cuando lo coges: cada bola que tengas se parte en dos.
+    // La llama el icono cuando lo coges: cada bola que tengas se partirá en
+    // dos la próxima vez que toque tu pala. Así salen hacia arriba, desde
+    // la pala, y no se pierden por partirse en el aire.
     public void PowerUpCogido(PowerUpMuro icono)
     {
         cayendo.Remove(icono);
         Destroy(icono.gameObject);
-
-        // Hacemos una copia de la lista: si añadiéramos bolas a "pelotas"
-        // mientras la recorremos, Unity daría un error.
-        List<PelotaMuro> ahora = new List<PelotaMuro>(pelotas);
-        foreach (PelotaMuro p in ahora)
+        switch (icono.Cual)
         {
-            // Instantiate copia el objeto entero; luego Dividir la coloca
-            // justo donde está la original y las separa unos grados a cada
-            // lado. Con un poco de azar, dos bolas nunca acaban en el mismo camino.
+            case PowerUpMuro.Tipo.Doble:
+                foreach (PelotaMuro p in pelotas)
+                {
+                    p.PorDividir = true;
+                }
+                break;
+            case PowerUpMuro.Tipo.Disparar:
+                relojDisparar = DuraEfecto;
+                break;
+            case PowerUpMuro.Tipo.Escudo:
+                if (dibujoEscudo == null)
+                {
+                    // Una línea azul de lado a lado, por debajo de la pala.
+                    dibujoEscudo = Piezas.Crear(cuadrado, new Color32(111, 195, 255, 255), 2, transform, "Escudo");
+                    dibujoEscudo.transform.localScale = new Vector3(110f, 0.5f, 1f);   // 440 x 2 píxeles.
+                    dibujoEscudo.transform.position = new Vector3(0f, AlturaEscudo - 1f, 0f);
+                }
+                break;
+            case PowerUpMuro.Tipo.Velocidad:
+                PelotaMuro.Multiplicador = 1.4f;
+                relojVelocidad = DuraEfecto;
+                break;
+            case PowerUpMuro.Tipo.Ralentizar:
+                PelotaMuro.Multiplicador = 0.6f;
+                relojVelocidad = DuraEfecto;
+                break;
+            case PowerUpMuro.Tipo.Grande:
+                pala.localScale = new Vector3(1.5f, 1f, 1f);
+                relojPala = DuraPala;
+                break;
+            case PowerUpMuro.Tipo.Pequena:
+                pala.localScale = new Vector3(0.6f, 1f, 1f);
+                relojPala = DuraPala;
+                break;
+        }
+    }
+
+    // Una bola ha rebotado en el escudo: se gasta.
+    public void GastarEscudo()
+    {
+        if (dibujoEscudo != null)
+        {
+            Destroy(dibujoEscudo.gameObject);
+            dibujoEscudo = null;
+        }
+    }
+
+    // Cada fotograma: los relojes de los power-ups con tiempo.
+    private void Update()
+    {
+        float dt = Time.deltaTime;
+        if (relojDisparar > 0f)
+        {
+            relojDisparar -= dt;
+            relojBala -= dt;
+            if (relojBala <= 0f)
+            {
+                // Dos balitas, una por cada punta de la pala.
+                relojBala = CadaDisparo;
+                float media = 18f * pala.localScale.x;
+                BalaMuro.Crear(this, cuadrado, (Vector2)pala.position + new Vector2(-media, 6f));
+                BalaMuro.Crear(this, cuadrado, (Vector2)pala.position + new Vector2(media, 6f));
+            }
+        }
+        if (relojVelocidad > 0f)
+        {
+            relojVelocidad -= dt;
+            if (relojVelocidad <= 0f) PelotaMuro.Multiplicador = 1f;
+        }
+        if (relojPala > 0f)
+        {
+            relojPala -= dt;
+            if (relojPala <= 0f) pala.localScale = Vector3.one;
+        }
+    }
+
+    // Una bola con el power-up pendiente ha tocado la pala: se duplican
+    // TODAS las bolas que haya en pantalla, no solo esa.
+    public void DividirEnPala(PelotaMuro p)
+    {
+        // Copiamos la lista: vamos a añadir bolas nuevas mientras la recorremos.
+        List<PelotaMuro> ahora = new List<PelotaMuro>(pelotas);
+        foreach (PelotaMuro b in ahora)
+        {
+            b.PorDividir = false;   // El power-up se gasta en este toque.
+            if (!b.gameObject.activeSelf)
+            {
+                continue;
+            }
+            // Instantiate copia el objeto entero; luego Dividir la coloca justo
+            // donde está la original y las separa unos grados a cada lado. Con
+            // un poco de azar, dos bolas nunca acaban en el mismo camino.
             PelotaMuro nueva = Instantiate(pelota);
             nueva.gameObject.SetActive(true);
-            p.Dividir(nueva, Random.Range(15f, 30f));
+            b.Dividir(nueva, Random.Range(15f, 30f));
             pelotas.Add(nueva);
         }
     }
@@ -343,16 +463,8 @@ public class Muro : MonoBehaviour
             return;
         }
 
-        // Era la última: esto sí cuenta como pelota perdida.
-        pelotasPerdidas++;
-
-        // Cada 3 veces, pierdes una vida. Cuando montemos las vidas,
-        // aquí se restará una y se verá en pantalla.
-        if (pelotasPerdidas >= pelotasPorVida)
-        {
-            pelotasPerdidas = 0;
-            Debug.Log("Muro: has perdido una vida.");
-        }
+        // Era la última: te has quedado sin bolas y pierdes una vida.
+        Vidas.Perder();
 
         cual.Pegar();
         StartCoroutine(Sacar());

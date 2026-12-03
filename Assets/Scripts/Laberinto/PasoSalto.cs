@@ -20,7 +20,7 @@ public class PasoSalto : MonoBehaviour
     [SerializeField] private Sprite fondoIslas;
     [SerializeField] private Sprite cuboConPatas;     // Cubo_Quieto de Salto.
     [SerializeField] private Text reloj;
-    [SerializeField] private string escenaSiguiente = "Salto";
+    [SerializeField] private string escenaSiguiente = "05_Salto";
 
     [Header("Tiempos")]
     [SerializeField] private float giro = 0.9f;

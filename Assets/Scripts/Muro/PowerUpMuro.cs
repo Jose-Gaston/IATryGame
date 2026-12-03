@@ -6,6 +6,23 @@ using UnityEngine;  // MonoBehaviour, Vector3, Mathf...
 
 public class PowerUpMuro : MonoBehaviour
 {
+    // Lo que hace al cogerlo. En la historia solo sale la doble bola; en el
+    // modo minijuegos salen todos. "Pequena" es malo (la pala encoge).
+    public enum Tipo { Doble, Disparar, Escudo, Velocidad, Ralentizar, Grande, Pequena }
+
+    public Tipo Cual { get; private set; }
+
+    // Cambia lo que es. Los dibujos están en Resources/PowerUps (la doble
+    // bola usa el suyo de siempre).
+    public void Poner(Tipo t)
+    {
+        Cual = t;
+        if (t != Tipo.Doble)
+        {
+            GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("PowerUps/" + t);
+        }
+    }
+
     [Tooltip("Píxeles por segundo a los que cae.")]
     [SerializeField] private float velocidad = 80f;
 
@@ -39,7 +56,8 @@ public class PowerUpMuro : MonoBehaviour
 
         // ¿Toca la pala? Se tocan si están más cerca que la suma de sus medidas.
         Vector2 p = pala.position;
-        bool toca = Mathf.Abs(transform.position.x - p.x) <= medio.x + mediaPala.x
+        // La pala puede estar agrandada o encogida (localScale.x).
+        bool toca = Mathf.Abs(transform.position.x - p.x) <= medio.x + mediaPala.x * pala.localScale.x
                  && Mathf.Abs(y - p.y) <= medio.y + mediaPala.y;
 
         if (toca)

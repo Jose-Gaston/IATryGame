@@ -25,6 +25,16 @@ public class Laberinto : MonoBehaviour
     [SerializeField] private Dialogo dialogo;
     [SerializeField] private PasoSalto pasoSalto;   // El paso a Salto, al llegar a 0:00.
 
+    [Header("Monedas")]
+    [Tooltip("Los 4 dibujos de la moneda girando (los de Salto).")]
+    [SerializeField] private Sprite[] moneda = new Sprite[4];
+    [Tooltip("Cada cuántos segundos sale una tanda de monedas.")]
+    [SerializeField] private float cadaMonedas = 5f;
+    [Tooltip("Cuántas puede haber a la vez como mucho.")]
+    [SerializeField] private int maxMonedas = 4;
+    [Tooltip("Lo que vale cada una (en medio).")]
+    [SerializeField] private int valorMoneda = 2;
+
     [Header("Dibujos de los Error")]
     [Tooltip("Por colores: Rojo 0-3, Ocre 0-3, Verde 0-3, Azul 0-3.")]
     [SerializeField] private Sprite[] errores = new Sprite[16];
@@ -77,6 +87,8 @@ public class Laberinto : MonoBehaviour
     private readonly List<SpriteRenderer> paredes = new List<SpriteRenderer>();   // Para el paso a Salto.
     private float queda;
     private float animacion;
+    private readonly List<MonedaEnjambre> monedas = new List<MonedaEnjambre>();
+    private float relojMonedas;
 
     public bool Jugando { get; private set; }
     public bool HayMiedo => MiedoQueda > 0f;
@@ -178,6 +190,8 @@ public class Laberinto : MonoBehaviour
             Restar(Time.deltaTime);
         }
 
+        Monedas();
+
         // A 1:00 empieza el bug.
         if (!bug && Jugando && queda <= empiezaBug)
         {
@@ -213,7 +227,6 @@ public class Laberinto : MonoBehaviour
             else if (e.Peligroso && !cubo.Inmune)
             {
                 cubo.Golpe();
-                Debug.Log("Laberinto: te ha pillado un Error.");
             }
         }
     }
@@ -226,6 +239,7 @@ public class Laberinto : MonoBehaviour
             Destroy(punto.gameObject);
             puntos.Remove(c);
             Restar(porPunto);
+            Minijuegos.Sumar();   // En el modo minijuegos, cada punto comido es un punto.
         }
         if (grandes.TryGetValue(c, out SpriteRenderer grande))
         {
@@ -233,6 +247,52 @@ public class Laberinto : MonoBehaviour
             grandes.Remove(c);
             MiedoQueda = duracionMiedo;
             foreach (EnemigoError e in enemigos) e.Asustar();
+        }
+
+        // ¿Te los has comido todos? También se acaba (aunque quede reloj).
+        if (Jugando && puntos.Count == 0 && grandes.Count == 0)
+        {
+            Terminar();
+        }
+    }
+
+    // --- MONEDAS --------------------------------------------------------------
+
+    // Cada "cadaMonedas" segundos salen monedas en pasillos al azar hasta
+    // tener "maxMonedas" a la vez. Pasa por encima para cogerlas.
+    private void Monedas()
+    {
+        // ¿Has cogido alguna?
+        for (int i = monedas.Count - 1; i >= 0; i--)
+        {
+            if (Piezas.Choca(cubo.Posicion, TamChoque, monedas[i].Posicion, MonedaEnjambre.Tam))
+            {
+                Progreso.Ganar(valorMoneda);   // Se guarda para siempre.
+                Chispas(monedas[i].Posicion);
+                Destroy(monedas[i].gameObject);
+                monedas.RemoveAt(i);
+            }
+        }
+
+        if (!cubo.EnMarcha || moneda == null || moneda.Length == 0 || !Progreso.DaMonedas)
+        {
+            return;
+        }
+        relojMonedas += Time.deltaTime;
+        if (relojMonedas < cadaMonedas)
+        {
+            return;
+        }
+        relojMonedas = 0f;
+
+        // Rellena hasta el máximo, en sitios lejos de ti.
+        while (monedas.Count < maxMonedas && BuscarDestino(out Vector2Int c))
+        {
+            MonedaEnjambre m = new GameObject("Moneda").AddComponent<MonedaEnjambre>();
+            m.transform.SetParent(transform, false);
+            // 9999 segundos: no caducan; se quedan hasta que las coges.
+            m.Preparar(moneda, Mapa.Centro(c), 9999f, 1f);
+            monedas.Add(m);
         }
     }
 
@@ -307,15 +367,32 @@ public class Laberinto : MonoBehaviour
         EscribirReloj();
         if (queda <= 0f && Jugando)
         {
+            Terminar();
+        }
+    }
+
+    // Fin del Laberinto: el reloj ha llegado a 0:00 o te has comido todos los puntos.
+    private void Terminar()
+    {
+        {
             Jugando = false;
             cubo.Controlable = false;
             StopAllCoroutines();   // Se acaban los saltos.
 
-            // Se apagan todos los puntos que quedaban.
+            // Se apagan todos los puntos (y las monedas) que quedaban.
+            foreach (MonedaEnjambre m in monedas) Destroy(m.gameObject);
+            monedas.Clear();
             foreach (SpriteRenderer p in puntos.Values) Destroy(p.gameObject);
             foreach (SpriteRenderer g in grandes.Values) Destroy(g.gameObject);
             puntos.Clear();
             grandes.Clear();
+
+            // En el modo minijuegos: otro laberinto, más rápido.
+            if (Minijuegos.Activo)
+            {
+                Minijuegos.Siguiente();
+                return;
+            }
 
             // En el reto, vuelves a la pelea final en vez de ir a Salto.
             if (Reto.En(4))

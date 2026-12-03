@@ -31,8 +31,7 @@ public class MonitorJefe : MonoBehaviour
     [SerializeField] private float coyote = 0.1f;
     [SerializeField] private float guardarSalto = 0.12f;
 
-    [Header("Vida")]
-    [SerializeField] private int vidasMaximas = 3;
+    [Header("Golpes")]
     [Tooltip("Segundos que no te pueden dar después de que te den.")]
     [SerializeField] private float inmunidad = 1.5f;
 
@@ -60,8 +59,6 @@ public class MonitorJefe : MonoBehaviour
     public Vector2 Posicion => posicion;
     // La caja con la que te dan: un poco menor que el dibujo (18 x 21).
     public Vector2 Tam { get; } = new Vector2(12f, 19f);
-    public int Vidas { get; private set; }
-    public int VidasMaximas => vidasMaximas;
     public bool Inmune => inmune > 0f;
     public bool CayendoSobre => vel.y < 0f;
     public bool MiraDerecha => miraDerecha;
@@ -72,11 +69,20 @@ public class MonitorJefe : MonoBehaviour
     private void Awake()
     {
         dibujo = GetComponent<SpriteRenderer>();
+
+        // Con una skin de monitor puesta, sus cinco dibujos sustituyen a los de siempre.
+        if (Skins.DibujoPuesto(GrupoSkin.Monitor, "Quieto") != null)
+        {
+            quieto = Skins.DibujoPuesto(GrupoSkin.Monitor, "Quieto");
+            anda1 = Skins.DibujoPuesto(GrupoSkin.Monitor, "Anda1");
+            anda2 = Skins.DibujoPuesto(GrupoSkin.Monitor, "Anda2");
+            salta = Skins.DibujoPuesto(GrupoSkin.Monitor, "Salta");
+            golpeado = Skins.DibujoPuesto(GrupoSkin.Monitor, "Golpe");
+        }
         dibujo.sortingOrder = 20;
         dibujoEspada = Piezas.Crear(espada, Color.white, 21, transform, "Espada");
         dibujoTajo = Piezas.Crear(tajo, Color.white, 22, transform, "Tajo");
         dibujoTajo.enabled = false;
-        Vidas = vidasMaximas;
         posicion = transform.position;
     }
 
@@ -88,29 +94,20 @@ public class MonitorJefe : MonoBehaviour
         Dibujar();
     }
 
-    public void Curar()
-    {
-        Vidas = vidasMaximas;
-        inmune = 0f;
-    }
-
     // Te dan. "desdeX" es de dónde viene el golpe: sales despedido al otro
     // lado. Devuelve true si te ha quitado vida (si eras inmune, no).
+    // Las vidas las lleva Vidas, como en todos los mundos: si te quedas sin
+    // ninguna, Vidas decide qué pasa (repetir la fase, volver a la fase 1...).
     public bool Golpe(float desdeX)
     {
-        if (Inmune || Vidas <= 0)
+        if (Inmune || Vidas.Reiniciando)
         {
             return false;
         }
-        Vidas--;
         inmune = inmunidad;
         vel = new Vector2(posicion.x < desdeX ? -120f : 120f, 180f);
         enSuelo = false;
-        jefe.ActualizarVidas();
-        if (Vidas <= 0)
-        {
-            jefe.Vencido();
-        }
+        Vidas.Perder();
         return true;
     }
 
@@ -159,13 +156,34 @@ public class MonitorJefe : MonoBehaviour
 
     private void LeerControles(out float h, out bool pulsa, out bool sostiene, out bool tajo)
     {
+        // Con la pausa abierta (o con el dedo aún apoyado tras tocar su botón)
+        // no hacemos caso a nada.
+        if (Pausa.Bloquea)
+        {
+            h = 0f;
+            pulsa = sostiene = tajo = false;
+            return;
+        }
+
         h = Input.GetAxisRaw("Horizontal");
-        pulsa = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W)
-             || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Z);
-        sostiene = Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.W)
-                || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.Z);
-        tajo = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.X)
+        // Siempre igual en todo el juego: flecha arriba (o W) salta y
+        // espacio da el espadazo. Antes el espacio también saltaba y en la
+        // pelea la gente se liaba.
+        pulsa = Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Z);
+        sostiene = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.Z);
+        tajo = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.X)
             || Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.Return);
+
+        // En el móvil: joystick, botón de saltar y botón de espada.
+        ControlesMovil.Mostrar(true, true);
+        if (ControlesMovil.Activo)
+        {
+            if (Mathf.Abs(ControlesMovil.Eje.x) > 0.3f) h = Mathf.Sign(ControlesMovil.Eje.x);
+            pulsa |= ControlesMovil.SaltoPulsado;
+            sostiene |= ControlesMovil.SaltoSostenido;
+            tajo |= ControlesMovil.AtaquePulsado;
+            return;
+        }
 
         // Dedos (o el ratón, que en el ordenador hace de dedo).
         if (Input.touchCount > 0)

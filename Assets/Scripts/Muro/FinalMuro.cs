@@ -26,7 +26,7 @@ public class FinalMuro : MonoBehaviour
     [SerializeField] private float duracion = 4.6f;
 
     [Tooltip("La escena que se carga al terminar.")]
-    [SerializeField] private string escenaSiguiente = "Enjambre";
+    [SerializeField] private string escenaSiguiente = "03_Enjambre";
 
     [Tooltip("Segundos que tarda la nave en subir al centro.")]
     [SerializeField] private float subida = 1f;
@@ -125,6 +125,10 @@ public class FinalMuro : MonoBehaviour
         SpriteRenderer chispa2 = Crear(Crema, 3);
 
         SpriteRenderer dibujoPala = pala.GetComponent<SpriteRenderer>();
+        // La pala se convierte en la nave: con una skin puesta, primero vuelve
+        // a ser el cuadradito naranja de siempre para poder estirarla.
+        dibujoPala.sprite = cuadrado;
+        dibujoPala.color = Naranja;
         Vector2 palaInicio = pala.position;
 
         float t = 0f;
