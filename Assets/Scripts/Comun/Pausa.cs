@@ -10,6 +10,10 @@ using UnityEngine.UI;                  // Image
 //   - Opciones: volumen de música y efectos, y pantalla completa.
 //   - Volver al menú: pide confirmación y vuelve al menú de inicio.
 //
+// Al lado del "II" está el botón de silencio (una nota musical; tachada en
+// rojo si está puesto). Ese sale siempre, también en el menú, la intro y el
+// final; allí ocupa el sitio del "II". En el ordenador también vale la M.
+//
 // No está en ninguna escena: al arrancar el juego se crea solo a partir del
 // molde "Pausa" de la carpeta Resources y sobrevive a los cambios de escena.
 // Solo se ve en los mundos (no en el menú, la intro ni el final).
@@ -48,6 +52,11 @@ public class Pausa : Terminal
     private Pantalla pantalla;
     private int mundo = -1;            // El mundo de esta escena; -1 si no es un mundo.
     private GameObject boton;          // El "II".
+    private Image silencio;            // El botón de la nota.
+
+    // Dónde van los botones (x de la esquina de arriba a la izquierda).
+    private const float XPausa = 461f;
+    private const float XSilencio = 445f;
     private GameObject oscuro;         // Lo que oscurece el juego detrás del menú.
     private float tiempoAntes = 1f;    // Cómo iba el tiempo antes de pausar.
 
@@ -75,15 +84,48 @@ public class Pausa : Terminal
         oscuro.name = "Oscuro";
         oscuro.SetActive(false);
 
-        boton = CrearBoton(461f, 5f);
+        boton = CrearBoton(XPausa, 5f);
         CrearContenido();
 
+        // Para que un clic en la nota no llegue a los botones de debajo (por
+        // ejemplo, a la zona de la intro que avanza el texto).
+        if (lienzo.GetComponentInParent<GraphicRaycaster>() == null)
+        {
+            lienzo.GetComponentInParent<Canvas>().gameObject.AddComponent<GraphicRaycaster>();
+        }
+
         SceneManager.sceneLoaded += AlCargar;
+        Sonido.CambioSilencio += AlCambiarSilencio;
     }
 
     private void OnDestroy()
     {
         SceneManager.sceneLoaded -= AlCargar;
+        Sonido.CambioSilencio -= AlCambiarSilencio;
+    }
+
+    // Dibuja (o redibuja) la nota: al lado del "II" si se ve, o en su sitio si no.
+    private void DibujarSilencio()
+    {
+        if (silencio != null)
+        {
+            Destroy(silencio.gameObject);
+        }
+        float x = boton.activeSelf ? XSilencio : XPausa;
+        silencio = Nota(x, 5f, Sonido.Silencio, lienzo);
+        silencio.name = "BotonSilencio";
+        silencio.raycastTarget = true;   // Se "traga" el clic (ver Awake).
+        // Justo encima del "II": por debajo del menú de la pausa si está abierto.
+        silencio.transform.SetSiblingIndex(boton.transform.GetSiblingIndex() + 1);
+    }
+
+    private void AlCambiarSilencio()
+    {
+        DibujarSilencio();
+        if (Activa && pantalla == Pantalla.Opciones)
+        {
+            Mostrar(Pantalla.Opciones, 2);   // 2 = la línea "Silenciar todo".
+        }
     }
 
     // El botón: un cuadradito oscuro de 14 x 14 con borde y dos rayas.
@@ -118,6 +160,7 @@ public class Pausa : Terminal
         }
         mundo = Progreso.MundoDe(escena.name);
         boton.SetActive(mundo >= 0);
+        DibujarSilencio();
     }
 
     private void Update()
@@ -126,6 +169,17 @@ public class Pausa : Terminal
         if (esperandoSoltar && !Input.GetMouseButton(0) && Input.touchCount == 0)
         {
             esperandoSoltar = false;
+        }
+
+        // La nota funciona siempre, con la pausa abierta o cerrada.
+        if (Input.GetKeyDown(KeyCode.M) || Toca(EnSilencio))
+        {
+            if (!Input.GetKeyDown(KeyCode.M))
+            {
+                esperandoSoltar = true;   // Ese clic no es para el juego.
+            }
+            Sonido.Silencio = !Sonido.Silencio;
+            return;
         }
 
         if (mundo < 0 || Vidas.Reiniciando)
@@ -139,7 +193,7 @@ public class Pausa : Terminal
             {
                 Abrir();
             }
-            else if (TocaBoton())
+            else if (Toca(EnBoton))
             {
                 esperandoSoltar = true;
                 Abrir();
@@ -148,7 +202,7 @@ public class Pausa : Terminal
         }
 
         // Con la pausa abierta: P o el botón la cierran; lo demás mueve el menú.
-        if (Input.GetKeyDown(KeyCode.P) || TocaBoton())
+        if (Input.GetKeyDown(KeyCode.P) || Toca(EnBoton))
         {
             Cerrar();
             return;
@@ -156,28 +210,41 @@ public class Pausa : Terminal
         ManejarEntrada();
     }
 
-    // ¿Acaba de tocar el botón algún dedo (o el ratón)? El hueco que se puede
-    // tocar es más grande que el dibujo, para que sea fácil acertar con el dedo.
-    private bool TocaBoton()
+    // ¿Acaba de tocar un botón algún dedo (o el ratón)? "dentro" dice si un
+    // punto de la pantalla cae en ese botón. El hueco que se puede tocar es
+    // más grande que el dibujo, para que sea fácil acertar con el dedo.
+    private bool Toca(System.Func<Vector2, bool> dentro)
     {
         if (Input.touchCount > 0)
         {
             foreach (Touch t in Input.touches)
             {
-                if (t.phase == TouchPhase.Began && EnBoton(t.position))
+                if (t.phase == TouchPhase.Began && dentro(t.position))
                 {
                     return true;
                 }
             }
             return false;
         }
-        return Input.GetMouseButtonDown(0) && EnBoton(Input.mousePosition);
+        return Input.GetMouseButtonDown(0) && dentro(Input.mousePosition);
     }
 
+    // El "II" (solo si se ve).
     private bool EnBoton(Vector2 pantalla)
     {
         Vector2 p = EnDibujo(pantalla);
-        return p.x >= 450f && p.y <= 26f;
+        return boton.activeSelf && p.x >= XPausa - 1f && p.y <= 26f;
+    }
+
+    // La nota: a la izquierda del "II", o en la esquina si no hay "II".
+    private bool EnSilencio(Vector2 pantalla)
+    {
+        Vector2 p = EnDibujo(pantalla);
+        if (p.y > 26f)
+        {
+            return false;
+        }
+        return boton.activeSelf ? (p.x >= XSilencio - 8f && p.x < XPausa - 1f) : p.x >= XPausa - 10f;
     }
 
     // ------------------------------------------------------------------
@@ -253,22 +320,36 @@ public class Pausa : Terminal
     {
         Panel(65f, 80f, 350f, 100f);
         bordeDerecho = 415f;
-        Texto(Idioma.T("> CONTROLES:") + " " + Idioma.T(Progreso.Nombres[mundo]).ToUpper() + "_", 71f, 85f, Oscuro);
+        // Los minijuegos que cambian los controles tienen su propia tira (en
+        // Resources/Controles): las oleadas (con la voltereta), Pesca y Burbujas.
+        string nombre = Progreso.Nombres[mundo];
+        Sprite dibujo = tiras[mundo];
+        string propia = null;
+        if (Minijuegos.Modo("Pesca")) { propia = "pesca"; nombre = "Pesca"; }
+        else if (Minijuegos.Modo("Burbujas")) { propia = "burbujas"; nombre = "Burbujas"; }
+        else if (Minijuegos.En(5)) { propia = "oleadas"; }
+        if (propia != null)
+        {
+            Sprite s = Resources.Load<Sprite>("Controles/Pausa_" + propia);
+            if (s != null) dibujo = s;
+        }
+        Texto(Idioma.T("> CONTROLES:") + " " + Idioma.T(nombre).ToUpper() + "_", 71f, 85f, Oscuro);
         Image tira = Caja(75f, 100f, 330f, 58f, Color.white, contenido);
-        tira.sprite = Idioma.Dibujo(tiras[mundo]);   // En el idioma elegido.
+        tira.sprite = Idioma.Dibujo(dibujo);   // En el idioma elegido.
         Nueva("Volver", 365f, 162f, () => Mostrar(Pantalla.Principal, 1));
     }
 
     private void MontarOpciones()
     {
-        Panel(140f, 78f, 200f, 100f);
+        Panel(140f, 74f, 200f, 116f);
         bordeDerecho = 340f;
-        Texto("> OPCIONES_", 146f, 83f, Oscuro);
+        Texto("> OPCIONES_", 146f, 79f, Oscuro);
         System.Action<int> redibujar = i => { if (Activa && pantalla == Pantalla.Opciones) Mostrar(Pantalla.Opciones, i); };
-        Volumen("Música", ClaveMusica, 158f, 100f, 250f, redibujar);
-        Volumen("Efectos", ClaveEfectos, 158f, 116f, 250f, redibujar);
-        PantallaCompleta(158f, 132f, 318f, redibujar);
-        Nueva("Volver", 158f, 156f, () => Mostrar(Pantalla.Principal, 2));
+        Volumen("Música", ClaveMusica, 158f, 96f, 250f, redibujar);
+        Volumen("Efectos", ClaveEfectos, 158f, 112f, 250f, redibujar);
+        Silenciar(158f, 128f, 314f, redibujar);
+        PantallaCompleta(158f, 144f, 318f, redibujar);
+        Nueva("Volver", 158f, 168f, () => Mostrar(Pantalla.Principal, 2));
     }
 
     private void MontarConfirmar()

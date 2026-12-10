@@ -23,6 +23,10 @@ public static class Minijuegos
         public string escena;    // La escena que se carga.
         public string nombre;    // Lo que pone en su casilla.
         public bool listo;       // false = sale como "Pronto" (aún no tiene modo infinito).
+        // Para los minijuegos que no son un mundo tal cual (Pesca, en la
+        // escena de Reino): su nombre de modo. null = el mundo de siempre.
+        public string modo;
+        public string icono;     // Dibujo de su casilla en Resources (null = el del mundo).
     }
 
     public static readonly Juego[] Lista =
@@ -31,8 +35,11 @@ public static class Minijuegos
         new Juego { mundo = 1, escena = "02_Muro",      nombre = "Muro",      listo = true },
         new Juego { mundo = 2, escena = "03_Enjambre",  nombre = "Enjambre",  listo = true },
         new Juego { mundo = 3, escena = "04_Laberinto", nombre = "Laberinto", listo = true },
-        new Juego { mundo = 4, escena = "05_Salto",     nombre = "Salto",     listo = false },
-        new Juego { mundo = 5, escena = "07_Reino",     nombre = "Reino",     listo = false },
+        new Juego { mundo = 4, escena = "05_Salto",     nombre = "Salto",     listo = true },
+        new Juego { mundo = 5, escena = "07_Reino",     nombre = "Reino",     listo = true },
+        new Juego { mundo = 5, escena = "07_Reino",     nombre = "Pesca",     listo = true, modo = "Pesca", icono = "Pesca/Icono_Pesca" },
+        // Burbujas sale cuando has visto al jefe (mundo 6), pero se juega en la escena de Reino.
+        new Juego { mundo = 6, escena = "07_Reino",     nombre = "Burbujas",  listo = true, modo = "Burbujas", icono = "Burbujas/Icono_Burbujas" },
     };
 
     // Cuánto más rápido va todo en cada ronda (un 12 % más cada vez).
@@ -47,6 +54,10 @@ public static class Minijuegos
     // Los puntos de esta partida y la ronda (0 la primera).
     public static int Puntos { get; private set; }
     public static int Ronda { get; private set; }
+
+    // Algunos minijuegos (Reino por oleadas) pintan su propio marcador:
+    // entonces AvisoVidas no pone el suyo arriba a la izquierda.
+    public static bool MarcadorPropio;
 
     // Al volver al menú, que abra directamente la lista de minijuegos.
     public static bool VolverALaLista;
@@ -63,13 +74,25 @@ public static class Minijuegos
     // ¿Está este mundo en modo minijuego? (Lo pregunta cada escena.)
     public static bool En(int mundo)
     {
-        return Activo && Lista[Actual].mundo == mundo;
+        return Activo && Lista[Actual].mundo == mundo && Lista[Actual].modo == null;
+    }
+
+    // ¿Se está jugando este modo especial? (Por ejemplo, Modo("Pesca").)
+    public static bool Modo(string modo)
+    {
+        return Activo && Lista[Actual].modo == modo;
+    }
+
+    // La clave con la que se guarda el récord: la escena, y el modo si tiene.
+    private static string ClaveRecord(int indice)
+    {
+        return "Record_" + Lista[indice].escena + (Lista[indice].modo ?? "");
     }
 
     // El mejor resultado de cada minijuego, guardado para siempre.
     public static int Record(int indice)
     {
-        return PlayerPrefs.GetInt("Record_" + Lista[indice].escena, 0);
+        return PlayerPrefs.GetInt(ClaveRecord(indice), 0);
     }
 
     // Empieza un minijuego desde el menú.
@@ -115,7 +138,7 @@ public static class Minijuegos
         nuevoRecord = Puntos > Record(Actual);
         if (nuevoRecord)
         {
-            PlayerPrefs.SetInt("Record_" + Lista[Actual].escena, Puntos);
+            PlayerPrefs.SetInt(ClaveRecord(Actual), Puntos);
             PlayerPrefs.Save();
         }
         string texto = Idioma.T("Puntos:") + " " + Puntos + "   " + Idioma.T("Récord:") + " " + Record(Actual);

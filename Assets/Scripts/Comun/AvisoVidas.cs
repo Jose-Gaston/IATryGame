@@ -59,6 +59,15 @@ public class AvisoVidas : Terminal
         Minijuegos.Cambio -= Dibujar;
     }
 
+    // Para que un mundo pida redibujar (por ejemplo al poner su propio marcador).
+    public static void Redibujar()
+    {
+        if (Actual != null)
+        {
+            Actual.Dibujar();
+        }
+    }
+
     // Vuelve a pintar los corazones: llenos los que te quedan, vacíos los demás.
     private void Dibujar()
     {
@@ -73,6 +82,10 @@ public class AvisoVidas : Terminal
         // En el modo minijuegos no hay corazones (al primer fallo se acaba):
         // en su sitio van los puntos, la ronda y el récord.
         float finCorazones = 8f + Vidas.Maximas * 9f;
+        if (Minijuegos.Activo && Minijuegos.MarcadorPropio)
+        {
+            return;   // Reino por oleadas pinta sus corazones y sus puntos.
+        }
         if (Minijuegos.Activo)
         {
             Text marcador = Texto(Idioma.T("Puntos:") + " " + Minijuegos.Puntos + "  " + Idioma.T("Ronda") + " " + (Minijuegos.Ronda + 1)

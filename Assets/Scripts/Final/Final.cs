@@ -145,6 +145,9 @@ public class Final : MonoBehaviour
         yield return new WaitForSeconds(1.5f);
 
         // Se encienden los ojos: un par de chispazos y se quedan encendidos.
+        // La música se va y suena el zumbido de los ojos rojos.
+        Sonido.Parar();
+        Sonido.Efecto("OjosRojos");
         float[] chispazos = { 0.08f, 0.15f, 0.06f, 0.4f };
         for (int i = 0; i < chispazos.Length; i++)
         {
@@ -183,7 +186,8 @@ public class Final : MonoBehaviour
             letrero.rectTransform.anchoredPosition = new Vector2(0f, -15f);
         }
         yield return new WaitForSeconds(1f);
-        while (!(Input.anyKeyDown || Input.GetMouseButtonDown(0)))
+        // (La nota de silencio y la M no cuentan como "pulsar".)
+        while (!((Input.anyKeyDown || Input.GetMouseButtonDown(0)) && !Pausa.Bloquea && !Input.GetKeyDown(KeyCode.M)))
         {
             yield return null;
         }

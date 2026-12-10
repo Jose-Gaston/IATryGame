@@ -31,6 +31,8 @@ public class ControlesMovil : MonoBehaviour
     public static bool SaltoPulsado { get; private set; }
     public static bool SaltoSostenido { get; private set; }
     public static bool AtaquePulsado { get; private set; }
+    public static bool AtaqueSostenido { get; private set; }   // Para mantener (la barra de Pesca).
+    public static bool VolteretaPulsado { get; private set; }  // El botón azul (voltereta de las oleadas).
 
     // Para probar en el ordenador (el ratón hace de dedo).
     public static bool Forzar;
@@ -46,8 +48,12 @@ public class ControlesMovil : MonoBehaviour
     private static ControlesMovil instancia;
 
     private Canvas canvas;
-    private RectTransform bola, salto, ataque, brillo;
-    private bool quiereSalto, quiereAtaque;   // Lo que ha pedido el mundo este fotograma.
+    private RectTransform bola, salto, ataque, voltereta, brillo;
+    private bool quiereSalto, quiereAtaque, quiereVoltereta;   // Lo que ha pedido el mundo este fotograma.
+
+    // El botón de voltereta va en el sitio del de saltar (en Reino no se
+    // salta); si algún día se piden los dos, sube encima del de saltar.
+    private Vector2 CentroVoltereta => quiereSalto ? CentroSalto + new Vector2(0f, 44f) : CentroSalto;
     private int dedoStick = -1;               // El dedo que mueve el joystick (-1: ninguno).
     private float resaltado;                  // Segundos que le quedan al brillo.
     private Boton cualResaltado;
@@ -68,11 +74,12 @@ public class ControlesMovil : MonoBehaviour
 
     // El mundo pide qué botones quiere ver. Hay que llamarlo cada fotograma:
     // si nadie lo llama (menú, Rebote...), no sale nada.
-    public static void Mostrar(bool conSalto, bool conAtaque)
+    public static void Mostrar(bool conSalto, bool conAtaque, bool conVoltereta = false)
     {
         if (instancia == null) return;
         instancia.quiereSalto = conSalto;
         instancia.quiereAtaque = conAtaque;
+        instancia.quiereVoltereta = conVoltereta;
         instancia.pedido = Time.frameCount;
     }
 
@@ -107,8 +114,9 @@ public class ControlesMovil : MonoBehaviour
         // El aro: borde más fuerte y un relleno muy suave.
         Pieza("Aro", Circulo(RadioAro, 3f, 0.45f, 0.12f, Color.white), Vector2.zero, CentroStick);
         bola = Pieza("Bola", Circulo(RadioBola, 0f, 0.55f, 0.55f, Color.white), Vector2.zero, CentroStick);
-        salto = Pieza("Saltar", Boton_(new Color32(159, 232, 184, 255), true), Vector2.right, CentroSalto);
-        ataque = Pieza("Espada", Boton_(new Color32(255, 179, 107, 255), false), Vector2.right, CentroAtaque);
+        salto = Pieza("Saltar", Boton_(new Color32(159, 232, 184, 255), Icono.Flecha), Vector2.right, CentroSalto);
+        ataque = Pieza("Espada", Boton_(new Color32(255, 179, 107, 255), Icono.Espada), Vector2.right, CentroAtaque);
+        voltereta = Pieza("Voltereta", Boton_(new Color32(122, 170, 255, 255), Icono.Voltereta), Vector2.right, CentroSalto);
         brillo = Pieza("Brillo", Circulo(24f, 2f, 0.9f, 0f, new Color32(255, 226, 122, 255)), Vector2.right, CentroAtaque);
         Esconder();
     }
@@ -135,7 +143,7 @@ public class ControlesMovil : MonoBehaviour
         bool ver = Activo && pedido >= Time.frameCount - 1 && !Pausa.Bloquea;
         canvas.enabled = ver;
         Eje = Vector2.zero;
-        SaltoPulsado = SaltoSostenido = AtaquePulsado = false;
+        SaltoPulsado = SaltoSostenido = AtaquePulsado = AtaqueSostenido = VolteretaPulsado = false;
         if (!ver)
         {
             dedoStick = -1;
@@ -143,6 +151,8 @@ public class ControlesMovil : MonoBehaviour
         }
 
         salto.gameObject.SetActive(quiereSalto);
+        voltereta.gameObject.SetActive(quiereVoltereta);
+        voltereta.anchoredPosition = CentroVoltereta;
         ataque.gameObject.SetActive(quiereAtaque);
         if (resaltado > 0f) resaltado -= Time.deltaTime;
         Boton b = cualResaltado;
@@ -185,9 +195,15 @@ public class ControlesMovil : MonoBehaviour
         // Botones: se miden desde la esquina de abajo a la derecha.
         Vector2 desdeDerecha = new Vector2(p.x - ancho, p.y);
         bool enSalto = quiereSalto && Vector2.Distance(desdeDerecha, CentroSalto) < RadioBoton + 6f;
+        bool enVoltereta = quiereVoltereta && Vector2.Distance(desdeDerecha, CentroVoltereta) < RadioBoton + 6f;
         bool enAtaque = quiereAtaque && Vector2.Distance(desdeDerecha, CentroAtaque) < RadioBoton + 6f;
         if (id != dedoStick)
         {
+            if (enVoltereta)
+            {
+                VolteretaPulsado |= empieza;
+                return false;
+            }
             if (enSalto)
             {
                 SaltoSostenido = !acaba;
@@ -197,6 +213,7 @@ public class ControlesMovil : MonoBehaviour
             if (enAtaque)
             {
                 AtaquePulsado |= empieza;
+                AtaqueSostenido |= !acaba;
                 return false;
             }
         }
@@ -236,7 +253,31 @@ public class ControlesMovil : MonoBehaviour
     }
 
     // Un botón redondo de color con aro blanco y su dibujo: flecha o espada.
-    private static Sprite Boton_(Color col, bool flecha)
+    // El dibujo que va dentro de cada botón.
+    private enum Icono { Flecha, Espada, Voltereta }
+
+    // Una flecha que da la vuelta (15 x 15; "#" = blanco), para la voltereta.
+    // Se lee como se ve: la primera fila es la de arriba.
+    private static readonly string[] DibujoVoltereta =
+    {
+        "........#......",
+        ".....#####.....",
+        "....#######....",
+        "...##...##.....",
+        "..##....#......",
+        ".##............",
+        ".##.........##.",
+        ".##.........##.",
+        ".##.........##.",
+        ".##.........##.",
+        "..##.......##..",
+        "...##.....##...",
+        "....#######....",
+        ".....#####.....",
+        "...............",
+    };
+
+    private static Sprite Boton_(Color col, Icono icono)
     {
         float r = RadioBoton;
         int n = Mathf.CeilToInt(r * 2f);
@@ -252,7 +293,14 @@ public class ControlesMovil : MonoBehaviour
         }
         Color blanco = new Color(1f, 1f, 1f, 0.9f);
         int m = n / 2;
-        if (flecha)
+        if (icono == Icono.Voltereta)
+        {
+            // En la textura la "y" crece hacia arriba: la fila 0 del dibujo va arriba.
+            for (int fila = 0; fila < DibujoVoltereta.Length; fila++)
+                for (int c = 0; c < DibujoVoltereta[fila].Length; c++)
+                    if (DibujoVoltereta[fila][c] == '#') tex.SetPixel(m - 7 + c, m + 7 - fila, blanco);
+        }
+        else if (icono == Icono.Flecha)
         {
             // Punta de flecha hacia arriba y su palito (la "y" crece hacia arriba).
             for (int i = 0; i < 6; i++)

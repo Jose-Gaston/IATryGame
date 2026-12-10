@@ -14,6 +14,13 @@ public class MonedaReino : MonoBehaviour
 
     public Vector2 Posicion => posicion;
 
+    // El imán de las oleadas la arrastra hacia ti.
+    public void Mover(Vector2 p)
+    {
+        posicion = p;
+        dibujo.sortingOrder = Reino.Orden(p.y);
+    }
+
     public void Preparar(Sprite[] f, Vector2 donde)
     {
         fotogramas = f;

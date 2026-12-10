@@ -155,6 +155,8 @@ public class Pelota : MonoBehaviour
         // Cada toque la acelera un poco. Al marcar alguien, el saque la deja
         // otra vez a la velocidad de salida.
         velocidad += aumentoPorToque;
+        Sonido.Efecto("Pala");
+        Sonido.Avanzar();   // La música nace de los toques.
 
         // Cada vez que la devuelves tú, +5 monedas (en los retos del jefe, no).
         if (pala == palaJugador && Progreso.DaMonedas)

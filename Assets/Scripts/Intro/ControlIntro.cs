@@ -189,6 +189,18 @@ public class ControlIntro : MonoBehaviour
         cajaDialogo.SetActive(false);
         MostrarPantallas(pasos[numero]);
 
+        // Sonido de los pasos clave (por su nombre en la lista): con los ojos
+        // rojos se apaga la música, y el PC se rompe y salta la chispa con un chispazo.
+        string paso = pasos[numero].nombre;
+        if (paso.StartsWith("6 Ojos rojos"))
+        {
+            Sonido.Parar();
+        }
+        else if (paso.StartsWith("6 Empieza a romperse") || paso.StartsWith("8 Chispa"))
+        {
+            Sonido.Efecto("Chispazo");
+        }
+
         // Una corrutina es una función que puede esperar sin congelar el juego.
         // Si hubiera otra en marcha, la paramos para que no se mezclen.
         StopAllCoroutines();

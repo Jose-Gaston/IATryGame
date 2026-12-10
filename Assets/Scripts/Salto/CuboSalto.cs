@@ -48,6 +48,14 @@ public class CuboSalto : MonoBehaviour
     private bool saltoSostenido;
 
     public bool Controlable { get; set; } = true;
+
+    // Salto infinito: con el power-up verde se puede saltar otra vez en el aire.
+    public bool DobleSalto { get; set; }
+    private bool dobleGastado;
+
+    // Salto infinito: antes de quitarte una vida pregunta aquí. Si devuelve
+    // true, el escudo te ha salvado y no pasa nada.
+    public System.Func<bool> Salvar { get; set; }
     public Vector2 Posicion => posicion;
     public Vector2 Velocidad => vel;
     public Vector2 Tam { get; } = new Vector2(10f, 14f);
@@ -90,6 +98,10 @@ public class CuboSalto : MonoBehaviour
         }
         inmune = inmunidad;
         vel = new Vector2(posicion.x < desde.x ? -110f : 110f, 170f);
+        if (Salvar != null && Salvar())
+        {
+            return;   // El escudo se ha llevado el golpe.
+        }
         Vidas.Perder();
     }
 
@@ -111,6 +123,10 @@ public class CuboSalto : MonoBehaviour
         posicion = sitioSeguro + new Vector2(0f, 4f);
         vel = Vector2.zero;
         inmune = inmunidad;
+        if (Salvar != null && Salvar())
+        {
+            return;   // El escudo te ha sacado del agujero.
+        }
         Vidas.Perder();
     }
 
@@ -215,9 +231,19 @@ public class CuboSalto : MonoBehaviour
         if (saltoPedido >= 0f && puedeSaltar)
         {
             vel.y = fuerzaSalto;
+            Sonido.Efecto("Salto");
             saltoPedido = -1f;
             tiempoEnAire = coyote;
             saltoSostenido = true;
+        }
+        else if (saltoPedido >= 0f && DobleSalto && !dobleGastado)
+        {
+            // El segundo salto, en el aire (un poco más agudo, para notarlo).
+            vel.y = fuerzaSalto;
+            Sonido.Efecto("Salto", 1f, 1.3f);
+            saltoPedido = -1f;
+            saltoSostenido = true;
+            dobleGastado = true;
         }
         // Soltar el botón mientras subes corta el salto.
         if (!sostieneSalto && saltoSostenido && vel.y > 0f)
@@ -235,6 +261,7 @@ public class CuboSalto : MonoBehaviour
         if (enSuelo)
         {
             tiempoEnAire = 0f;
+            dobleGastado = false;
             // Apuntamos dónde pisamos firme, por si luego caes a un agujero.
             NivelSalto.Solido s = nivel.Debajo(posicion, Tam);
             if (s != null && s.Borrando < 0f)

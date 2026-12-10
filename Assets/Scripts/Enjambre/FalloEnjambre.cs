@@ -68,6 +68,11 @@ public class FalloEnjambre : MonoBehaviour
 
     public void Encender()
     {
+        // En el modo minijuegos (infinito) no hay bug: solo el juego.
+        if (Minijuegos.Activo)
+        {
+            return;
+        }
         activo = true;
         StartCoroutine(Tics());
         StartCoroutine(Pelotas());

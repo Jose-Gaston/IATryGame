@@ -240,6 +240,8 @@ public class Laberinto : MonoBehaviour
             puntos.Remove(c);
             Restar(porPunto);
             Minijuegos.Sumar();   // En el modo minijuegos, cada punto comido es un punto.
+            Sonido.Efecto("ComerPunto");
+            Sonido.Avanzar();   // La música nace de los puntos que comes.
         }
         if (grandes.TryGetValue(c, out SpriteRenderer grande))
         {
@@ -268,6 +270,7 @@ public class Laberinto : MonoBehaviour
             if (Piezas.Choca(cubo.Posicion, TamChoque, monedas[i].Posicion, MonedaEnjambre.Tam))
             {
                 Progreso.Ganar(valorMoneda);   // Se guarda para siempre.
+                Sonido.Efecto("Moneda");
                 Chispas(monedas[i].Posicion);
                 Destroy(monedas[i].gameObject);
                 monedas.RemoveAt(i);

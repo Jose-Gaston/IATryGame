@@ -180,6 +180,72 @@ public abstract class Terminal : MonoBehaviour
         return true;
     }
 
+    // La línea "Silenciar todo", con la nota a la derecha (tachada si está
+    // puesto). Hace lo mismo que el botón de arriba a la derecha.
+    protected void Silenciar(float x, float y, float xNota, Action<int> redibujar)
+    {
+        int indice = opciones.Count;
+        Action cambiar = () =>
+        {
+            Sonido.Silencio = !Sonido.Silencio;
+            redibujar(indice);
+        };
+        Opcion o = Nueva("Silenciar todo", x, y, cambiar);
+        o.cambiar = d => cambiar();
+        Nota(xNota, y - 2f, Sonido.Silencio, contenido);
+    }
+
+    // Los píxeles de la nota musical (8 x 7), "#" = pintado.
+    private static readonly string[] DibujoNota =
+    {
+        "...####.",
+        "...#..#.",
+        "...#..#.",
+        "...#....",
+        ".###....",
+        "####....",
+        ".##.....",
+    };
+
+    // El botón de la nota: un cuadradito de 14 x 14 como el de la pausa, con
+    // la nota verde. Si "apagado", la nota se pone gris y una raya roja la
+    // tacha. Devuelve el fondo (las demás piezas van dentro).
+    protected static Image Nota(float x, float y, bool apagado, RectTransform padre)
+    {
+        Image fondo = Caja(x, y, 14f, 14f, new Color(8f / 255f, 6f / 255f, 16f / 255f, 0.6f), padre);
+        List<Image> piezas = new List<Image>
+        {
+            Caja(x, y, 14f, 1f, Oscuro, padre),          // Borde de arriba.
+            Caja(x, y + 13f, 14f, 1f, Oscuro, padre),    // Abajo.
+            Caja(x, y, 1f, 14f, Oscuro, padre),          // Izquierda.
+            Caja(x + 13f, y, 1f, 14f, Oscuro, padre),    // Derecha.
+        };
+        Color color = apagado ? Gris : Verde;
+        for (int fila = 0; fila < DibujoNota.Length; fila++)
+        {
+            for (int col = 0; col < DibujoNota[fila].Length; col++)
+            {
+                if (DibujoNota[fila][col] == '#')
+                {
+                    piezas.Add(Caja(x + 3f + col, y + 3f + fila, 1f, 1f, color, padre));
+                }
+            }
+        }
+        if (apagado)
+        {
+            // La raya roja, en diagonal de arriba a la izquierda a abajo a la derecha.
+            for (int k = 0; k < 10; k++)
+            {
+                piezas.Add(Caja(x + 2f + k, y + 2f + k, 2f, 1f, Hex(0xe8584a), padre));
+            }
+        }
+        foreach (Image p in piezas)
+        {
+            p.transform.SetParent(fondo.transform, true);
+        }
+        return fondo;
+    }
+
     private System.Collections.IEnumerator RedibujarLuego(Action<int> redibujar, int indice)
     {
         // "Realtime": cuenta segundos de verdad aunque el juego esté en pausa.
@@ -264,6 +330,7 @@ public abstract class Terminal : MonoBehaviour
     {
         if (elegida >= 0 && !opciones[elegida].gris && opciones[elegida].elegir != null)
         {
+            Sonido.Efecto("Clic");
             opciones[elegida].elegir();
         }
     }

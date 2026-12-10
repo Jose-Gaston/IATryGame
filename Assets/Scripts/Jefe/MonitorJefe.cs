@@ -140,6 +140,7 @@ public class MonitorJefe : MonoBehaviour
         {
             recarga = recargaTajo;
             tajoQueda = duracionTajo;
+            Sonido.Efecto("Espada");
             golpeTajo++;
         }
         // Mientras se ve el tajo, va dando a lo que toque (cada cosa solo
@@ -236,6 +237,7 @@ public class MonitorJefe : MonoBehaviour
         if (saltoPedido >= 0f && (enSuelo || tiempoEnAire < coyote))
         {
             vel.y = fuerzaSalto;
+            Sonido.Efecto("Salto");
             saltoPedido = -1f;
             tiempoEnAire = coyote;
             saltoSostenido = true;

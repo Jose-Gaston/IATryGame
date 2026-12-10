@@ -62,6 +62,11 @@ public class FalloMuro : MonoBehaviour
     // los sitios de algunos ladrillos ya rotos, para poner allí los agujeros.
     public void Empezar(List<Transform> enPie, List<Vector2> sitiosHuecos)
     {
+        // En el modo minijuegos (infinito) no hay bug: solo el juego.
+        if (Minijuegos.Activo)
+        {
+            return;
+        }
         foreach (Transform t in enPie)
         {
             Ladrillo l = new Ladrillo();

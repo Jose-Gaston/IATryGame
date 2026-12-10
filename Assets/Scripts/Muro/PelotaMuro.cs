@@ -230,6 +230,8 @@ public class PelotaMuro : MonoBehaviour
 
         // La subimos encima de la pala para que no vuelva a chocar enseguida.
         posicion.y = centro.y + mediaPala.y + radio;
+        Sonido.Efecto("Pala");
+        Sonido.Avanzar();   // El primer toque arranca la música.
 
         // ¿Tenía el power-up pendiente? Se parte aquí, saliendo de tu pala.
         if (PorDividir)

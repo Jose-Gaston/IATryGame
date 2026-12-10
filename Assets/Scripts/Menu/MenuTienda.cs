@@ -623,6 +623,10 @@ public partial class Menu
         yield return new WaitForSeconds(0.2f);
 
         girando = false;
+        if (sale.rareza == Rareza.Legendaria)
+        {
+            Sonido.Efecto("Legendaria");   // ¡La buena!
+        }
         if (nueva)
         {
             Avisar(Idioma.T("¡Nueva!") + " " + Idioma.T(sale.nombre) + " (" + Idioma.T(Skins.NombreRareza(sale.rareza)) + ")", ColorDe(sale.rareza));

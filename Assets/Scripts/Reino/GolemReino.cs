@@ -20,7 +20,7 @@ public class GolemReino : MonoBehaviour
     private static readonly Color Rojo = new Color32(232, 88, 74, 255);
     private static readonly Color Verde = new Color32(72, 181, 111, 255);
     private static readonly Color VerdeClaro = new Color32(159, 232, 184, 255);
-    private const int VidaMaxima = 14;
+    private int VidaMaxima = 14;          // En las oleadas cambia según la vuelta.
 
     private Reino reino;
     private Sprite[] normal, conBug;
@@ -35,7 +35,7 @@ public class GolemReino : MonoBehaviour
     private float destello;
     private float invulnerable;
     private float reloj;
-    private int vida = VidaMaxima;
+    private int vida = 14;
     private int ultimoGolpe = -1;
     private bool bug;
     private bool corriendo;                // En la embestida hace daño al tocarte.
@@ -47,8 +47,12 @@ public class GolemReino : MonoBehaviour
     // Su "pie": la caja con la que choca con las paredes y contigo.
     private static readonly Vector2 Tam = new Vector2(60f, 16f);
 
-    public void Preparar(Reino r, Sprite[] n, Sprite[] b, Sprite mg, Sprite mp, Sprite p, Vector2 pos)
+    public Vector2 Posicion => posicion;
+
+    public void Preparar(Reino r, Sprite[] n, Sprite[] b, Sprite mg, Sprite mp, Sprite p, Vector2 pos, int vidaMaxima = 14)
     {
+        VidaMaxima = vidaMaxima;
+        vida = vidaMaxima;
         reino = r;
         normal = n;
         conBug = b;
@@ -357,7 +361,7 @@ public class GolemReino : MonoBehaviour
     // ------------------------------------------------------------ golpes
 
     // Reino lo llama durante cada tajo.
-    public void Herir(Vector2 centro, Vector2 tam, int golpe)
+    public void Herir(Vector2 centro, Vector2 tam, int golpe, int dano = 1)
     {
         if (!despierto || vida <= 0 || golpe == ultimoGolpe || invulnerable > 0f)
         {
@@ -368,7 +372,7 @@ public class GolemReino : MonoBehaviour
             return;
         }
         ultimoGolpe = golpe;
-        vida--;
+        vida -= dano;
         destello = 0.2f;
         invulnerable = 0.3f;
         reino.Trocitos(centro, new Color32(168, 173, 190, 255), 5);
@@ -418,7 +422,7 @@ public class GolemReino : MonoBehaviour
 
     private void Barra()
     {
-        float ancho = 200f * vida / VidaMaxima;
+        float ancho = 200f * Mathf.Max(0, vida) / VidaMaxima;
         barra.color = bug ? Verde : Rojo;
         Piezas.Rectangulo(barra, new Vector2(-100f + ancho / 2f, -135f + 14f), new Vector2(Mathf.Max(ancho, 0.01f), 6f));
         barra.enabled = vida > 0;

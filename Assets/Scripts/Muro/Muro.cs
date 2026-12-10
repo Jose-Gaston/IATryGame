@@ -204,6 +204,8 @@ public class Muro : MonoBehaviour
         // es más barato y el final aún lo necesita para verlo romperse.
         enPie.Remove(ladrillo);
         ladrillo.gameObject.SetActive(false);
+        Sonido.Efecto("Ladrillo");
+        Sonido.Avanzar();   // Cada ladrillo, un poco más de música.
         sitiosRotos.Add(ladrillo.position);
 
         rotos++;
@@ -320,6 +322,7 @@ public class Muro : MonoBehaviour
     public void PowerUpCogido(PowerUpMuro icono)
     {
         cayendo.Remove(icono);
+        Sonido.Efecto("PowerUp");
         Destroy(icono.gameObject);
         switch (icono.Cual)
         {

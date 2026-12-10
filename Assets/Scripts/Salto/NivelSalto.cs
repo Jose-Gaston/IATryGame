@@ -93,12 +93,16 @@ public abstract class NivelSalto : MonoBehaviour
         ColocarCamara();
     }
 
+    // true = este nivel pinta su propio marcador (Salto infinito) y no
+    // enseña el contador de monedas de siempre.
+    protected bool sinContador;
+
     private IEnumerator Start()
     {
         jugador.Controlable = false;
         yield return Empezar();
         jugador.Controlable = true;
-        contador.gameObject.SetActive(true);
+        contador.gameObject.SetActive(!sinContador);
         EscribirContador();
     }
 
@@ -239,7 +243,9 @@ public abstract class NivelSalto : MonoBehaviour
             {
                 m.Coger();
                 Progreso.SumarMoneda();   // Se guardan para siempre.
+                Sonido.Efecto("Moneda");
                 EscribirContador();
+                AlCogerMoneda();
             }
         }
         monedas.RemoveAll(m => m == null);
@@ -257,9 +263,17 @@ public abstract class NivelSalto : MonoBehaviour
         }
     }
 
+    // Por si un nivel quiere hacer algo más al coger una moneda (sumar puntos...).
+    protected virtual void AlCogerMoneda() { }
+
+    // Se llama justo después de colocar la cámara: para lo que tiene que ir
+    // pegado a ella sin temblar (las nubes del Salto infinito).
+    protected virtual void TrasCamara() { }
+
     private void LateUpdate()
     {
         ColocarCamara();
+        TrasCamara();
     }
 
     // La cámara sigue al jugador en horizontal, sin salirse del nivel.

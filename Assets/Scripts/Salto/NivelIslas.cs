@@ -8,7 +8,7 @@ using UnityEngine.UI;                  // Text, para el HP UP
 // para aprender a saltar. Al empezar el protagonista dice su frase y al
 // final entra en una casa... que es su casa (y ahí empieza el nivel 2).
 
-public class NivelIslas : NivelSalto
+public partial class NivelIslas : NivelSalto
 {
     [Header("Enemigos")]
     [SerializeField] private Sprite[] gominola = new Sprite[2];
@@ -71,6 +71,13 @@ public class NivelIslas : NivelSalto
 
     protected override void Construir()
     {
+        // En el modo minijuegos el nivel es otro: infinito (NivelIslasInfinito.cs).
+        if (Minijuegos.En(4))
+        {
+            ConstruirInfinito();
+            return;
+        }
+
         // --- El suelo: islas grandes separadas por agujeros.
         Suelo1(DibujoSalto.PrimeraIslaIzquierda, DibujoSalto.PrimeraIslaDerecha);
 
@@ -214,7 +221,7 @@ public class NivelIslas : NivelSalto
 
     // Una columna de roca que sale del suelo, con hierba arriba. Su caja va
     // hasta el suelo: sus lados son paredes.
-    private void Columna(float x, float alto)
+    private Transform Columna(float x, float alto)
     {
         float arriba = Suelo + alto;
         Transform c = new GameObject("Columna").transform;
@@ -231,6 +238,7 @@ public class NivelIslas : NivelSalto
         }
         Caja(new Vector2(x, Suelo + alto / 2f), new Vector2(AnchoBloque, alto));
         plataformas.Add(c);
+        return c;
     }
 
     // Un bloque flotante del tamaño del cubo: una islita en miniatura.
@@ -269,6 +277,11 @@ public class NivelIslas : NivelSalto
 
     protected override IEnumerator Empezar()
     {
+        if (infinito)
+        {
+            yield return EmpezarInfinito();
+            yield break;
+        }
         // En el reto no hay frase: a correr.
         if (Reto.En(5))
         {
@@ -284,6 +297,10 @@ public class NivelIslas : NivelSalto
 
     protected override void Vigilar()
     {
+        if (infinito)
+        {
+            return;   // En el infinito no hay mapache ni casa.
+        }
         // ¿Has encontrado al mapache?
         if (dibujoMapache != null)
         {
@@ -373,6 +390,11 @@ public class NivelIslas : NivelSalto
     protected override void Update()
     {
         base.Update();
+        if (infinito)
+        {
+            ActualizarInfinito();
+            return;
+        }
         if (Reto.En(5) && jugador.Controlable)
         {
             masLejos = Mathf.Max(masLejos, jugador.Posicion.x);

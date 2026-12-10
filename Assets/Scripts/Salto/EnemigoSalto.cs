@@ -42,6 +42,12 @@ public class EnemigoSalto : MonoBehaviour
     public Vector2 Tam { get; private set; }
     // Todos se pueden pisar (también el cactus).
     public bool SePisa => true;
+    // Hasta dónde puede andar (izquierda y derecha). Sin poner, hasta los
+    // bordes del suelo. El Salto infinito lo usa para que ningún enemigo
+    // llegue al sitio donde caes después de saltar un hueco.
+    public float LimiteIzquierdo { get; set; } = float.NegativeInfinity;
+    public float LimiteDerecho { get; set; } = float.PositiveInfinity;
+
     // De qué color son los trocitos cuando lo aplastas.
     public Color ColorTrozos { get; set; } = Color.white;
 
@@ -104,7 +110,8 @@ public class EnemigoSalto : MonoBehaviour
         // Si delante hay pared o se acaba el suelo, media vuelta.
         Vector2 delante = posicion + new Vector2(direccion * (Tam.x / 2f + 1f), 0f);
         Vector2 pieDelante = posicion + new Vector2(direccion * (Tam.x / 2f + 1f), -Tam.y / 2f - 2f);
-        if (enSuelo && (nivel.Choca(delante, new Vector2(1f, Tam.y - 2f)) || !nivel.Choca(pieDelante, Vector2.one)))
+        bool fueraDeSuZona = (direccion < 0 && posicion.x <= LimiteIzquierdo) || (direccion > 0 && posicion.x >= LimiteDerecho);
+        if (enSuelo && (fueraDeSuZona || nivel.Choca(delante, new Vector2(1f, Tam.y - 2f)) || !nivel.Choca(pieDelante, Vector2.one)))
         {
             direccion = -direccion;
         }

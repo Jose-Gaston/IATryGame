@@ -274,10 +274,11 @@ public partial class Menu : Terminal
     {
         Texto("> OPCIONES_", SX + 6f, SY + 5f, Oscuro);
         System.Action<int> redibujar = i => { if (pantalla == Pantalla.Opciones) Mostrar(Pantalla.Opciones, i); };
-        Volumen("Música", ClaveMusica, Columna, SY + 22f, SX + 92f, redibujar);
-        Volumen("Efectos", ClaveEfectos, Columna, SY + 38f, SX + 92f, redibujar);
-        PantallaCompleta(Columna, SY + 54f, SX + 140f, redibujar);
-        Nueva("Volver", Columna, SY + 74f, () => Mostrar(Pantalla.Principal, 1 + extra));
+        Volumen("Música", ClaveMusica, Columna, SY + 20f, SX + 92f, redibujar);
+        Volumen("Efectos", ClaveEfectos, Columna, SY + 34f, SX + 92f, redibujar);
+        Silenciar(Columna, SY + 48f, SX + 136f, redibujar);
+        PantallaCompleta(Columna, SY + 62f, SX + 140f, redibujar);
+        Nueva("Volver", Columna, SY + 78f, () => Mostrar(Pantalla.Principal, 1 + extra));
     }
 
     private void MontarIdioma()
@@ -361,7 +362,7 @@ public partial class Menu : Terminal
         // Las láminas de controles se cierran con cualquier pulsación.
         if (pantalla == Pantalla.ControlesOrdenador || pantalla == Pantalla.ControlesMovil)
         {
-            if (Input.anyKeyDown || Input.GetMouseButtonDown(0))
+            if ((Input.anyKeyDown || Input.GetMouseButtonDown(0)) && !Pausa.Bloquea && !Input.GetKeyDown(KeyCode.M))
             {
                 Mostrar(Pantalla.Controles, pantalla == Pantalla.ControlesOrdenador ? 0 : 1);
             }

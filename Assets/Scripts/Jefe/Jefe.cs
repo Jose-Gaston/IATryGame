@@ -841,6 +841,7 @@ public class Jefe : MonoBehaviour
             {
                 Trocitos(m.Posicion, new Color32(242, 193, 78, 255), 4);
                 Progreso.Ganar(1);   // Se guarda para siempre.
+                Sonido.Efecto("Moneda");
                 Destroy(m.gameObject);
                 monedas.RemoveAt(i);
             }

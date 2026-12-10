@@ -7,6 +7,10 @@ using UnityEngine;  // Lo básico de Unity
 //   Teclado: flechas o WASD para andar; espacio o E para pegar.
 //   Pantalla táctil (o ratón): en la mitad izquierda, arrastra el dedo
 //   hacia donde quieras ir (como un joystick); toca la mitad derecha para pegar.
+//
+// En Reino por oleadas las mejoras cambian cómo pega y anda (Oleadas dice
+// cuánto), y con la habilidad Voltereta, Shift te hace rodar: mientras giras
+// no te pueden dar.
 
 public class CuboReino : MonoBehaviour
 {
@@ -37,6 +41,12 @@ public class CuboReino : MonoBehaviour
     private float atacando;                  // Segundos que le quedan al tajo.
     private float recarga;
     private int golpe;                       // Número del tajo actual.
+    private float rodando;                   // Segundos que le quedan a la voltereta.
+
+    // ¿Tiene la voltereta? (Solo en las oleadas.) En el móvil saca el botón verde.
+    private bool PuedeRodar => reino != null && reino.Oleadas != null && reino.Oleadas.TieneVoltereta;
+    private float recargaRodar;
+    private Vector2 dirRodar;
 
     // Joystick táctil: dónde empezó el dedo de la izquierda.
     private int dedoStick = -1;
@@ -48,7 +58,11 @@ public class CuboReino : MonoBehaviour
     public Vector2 Posicion => posicion;
     // La caja de choque es solo la base del cubo: así puede pasar "por detrás" de las cosas.
     public Vector2 Tam { get; } = new Vector2(10f, 6f);
-    public bool Inmune => inmune > 0f;
+    public bool Inmune => inmune > 0f || rodando > 0f;
+    public bool Rodando => rodando > 0f;
+    public Vector2 Mira => mira;
+    // Lo que falta para poder rodar otra vez, de 0 (lista) a 1 (recién usada).
+    public float CargaRodar { get; private set; }
     // ¿Ha pulsado atacar (espacio, E o la mitad derecha) en este fotograma?
     // Vale aunque no tenga espada: así es como se coge.
     public bool Pulso { get; private set; }
@@ -99,6 +113,12 @@ public class CuboReino : MonoBehaviour
         empujon = (lejos.sqrMagnitude > 0.01f ? lejos.normalized : -mira) * 150f;
         tiempoEmpujon = 0.15f;
         reino.Temblar(0.12f);
+        // En las oleadas los corazones son de la partida (los cuenta Oleadas).
+        if (reino.Oleadas != null)
+        {
+            reino.Oleadas.Golpeado(desde);
+            return;
+        }
         Vidas.Perder();
     }
 
@@ -107,6 +127,8 @@ public class CuboReino : MonoBehaviour
         float dt = Time.deltaTime;
         if (inmune > 0f) inmune -= dt;
         if (recarga > 0f) recarga -= dt;
+        if (recargaRodar > 0f) recargaRodar -= dt;
+        Oleadas ol = reino.Oleadas;
 
         Vector2 dir = Vector2.zero;
         bool pega = false;
@@ -115,9 +137,30 @@ public class CuboReino : MonoBehaviour
             LeerControles(out dir, out pega);
         }
 
+        // La voltereta (solo en las oleadas, cuando ya la tienes): Shift.
+        float esperaRodar = ol != null ? ol.EsperaRodar : 1f;
+        CargaRodar = Mathf.Clamp01(recargaRodar / esperaRodar);
+        if (Controlable && ol != null && ol.TieneVoltereta && rodando <= 0f && recargaRodar <= 0f && !Pausa.Bloquea
+            && (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)
+                || (ControlesMovil.Activo && ControlesMovil.VolteretaPulsado)))
+        {
+            rodando = 0.3f;
+            recargaRodar = esperaRodar;
+            dirRodar = dir.sqrMagnitude > 0.01f ? dir.normalized : mira;
+            atacando = 0f;
+            Sonido.Efecto("Salto", 0.7f, 1.3f);
+        }
+
         // Andar. Mientras pegas vas más despacio; mientras te empujan, manda el empujón.
-        Vector2 vel = dir * velocidad * (atacando > 0f ? 0.4f : 1f);
-        if (tiempoEmpujon > 0f)
+        float rapidez = velocidad * (ol != null ? ol.MultVelocidad : 1f);
+        Vector2 vel = dir * rapidez * (atacando > 0f ? 0.4f : 1f);
+        if (rodando > 0f)
+        {
+            rodando -= dt;
+            vel = dirRodar * (ol != null ? ol.VelocidadRodar : 230f);
+            pega = false;
+        }
+        else if (tiempoEmpujon > 0f)
         {
             tiempoEmpujon -= dt;
             vel = empujon;
@@ -140,8 +183,13 @@ public class CuboReino : MonoBehaviour
         if (pega && TieneEspada && recarga <= 0f)
         {
             atacando = duracionTajo;
-            recarga = esperaTajo;
-            golpe++;
+            Sonido.Efecto("Espada");
+            recarga = esperaTajo * (ol != null ? ol.MultEsperaTajo : 1f);
+            golpe = reino.NuevoGolpe();
+            if (ol != null)
+            {
+                ol.TajoLanzado(CentroCuerpo, mira);   // Para la onda.
+            }
         }
         if (atacando > 0f)
         {
@@ -149,7 +197,20 @@ public class CuboReino : MonoBehaviour
             // El tajo hace daño solo en su parte central (no al empezar ni al acabar).
             if (atacando > 0.04f && atacando < duracionTajo - 0.02f)
             {
-                reino.Golpear(CentroCuerpo + mira * 14f, new Vector2(22f, 22f), golpe);
+                float alcance = ol != null ? ol.MultAlcance : 1f;
+                int dano = ol != null ? ol.DanoTajo : 1;
+                reino.Golpear(CentroCuerpo + mira * 14f * alcance, new Vector2(22f, 22f) * alcance, golpe, dano);
+                // Tajo doble: también detrás (y con nivel 3 o más, a los lados).
+                if (ol != null && ol.Nivel("TajoDoble") > 0)
+                {
+                    reino.Golpear(CentroCuerpo - mira * 14f * alcance, new Vector2(22f, 22f) * alcance, golpe, dano);
+                    if (ol.Nivel("TajoDoble") >= 3)
+                    {
+                        Vector2 lado = new Vector2(-mira.y, mira.x);
+                        reino.Golpear(CentroCuerpo + lado * 14f * alcance, new Vector2(22f, 22f) * alcance, golpe, dano);
+                        reino.Golpear(CentroCuerpo - lado * 14f * alcance, new Vector2(22f, 22f) * alcance, golpe, dano);
+                    }
+                }
             }
         }
 
@@ -175,8 +236,9 @@ public class CuboReino : MonoBehaviour
         pega = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E);
 
         // En el móvil: joystick y botón de espada en pantalla (el botón solo
-        // sale cuando ya tienes la espada; en Reino no se salta).
-        ControlesMovil.Mostrar(false, TieneEspada);
+        // sale cuando ya tienes la espada; en Reino no se salta). En las
+        // oleadas, con la voltereta, sale el botón azul de voltereta (Shift).
+        ControlesMovil.Mostrar(false, TieneEspada, PuedeRodar);
         if (ControlesMovil.Activo)
         {
             dir += ControlesMovil.Eje;
@@ -275,14 +337,31 @@ public class CuboReino : MonoBehaviour
         dibujo.sortingOrder = orden;
         transform.position = Piezas.Ajustar(posicion + new Vector2(0f, 6f), new Vector2(24f, 24f));
 
+        // La voltereta: da una vuelta entera y brilla (intocable).
+        if (rodando > 0f)
+        {
+            float vuelta = (1f - rodando / 0.3f) * 360f * (dirRodar.x < 0f ? 1f : -1f);
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Round(vuelta / 45f) * 45f);
+            dibujo.color = new Color(0.75f, 1f, 0.9f);
+            dibujo.enabled = visible;
+        }
+        else
+        {
+            transform.rotation = Quaternion.identity;
+            dibujo.color = Color.white;
+        }
+
         // El tajo: un arco delante del cubo, girado hacia donde mira.
         dibujoTajo.enabled = atacando > 0f;
         if (atacando > 0f)
         {
             float angulo = Mathf.Atan2(mira.y, mira.x) * Mathf.Rad2Deg;
             dibujoTajo.transform.rotation = Quaternion.Euler(0f, 0f, angulo);
+            // Con Espada larga el tajo se dibuja más grande (y llega más lejos).
+            float alcance = reino.Oleadas != null ? reino.Oleadas.MultAlcance : 1f;
+            dibujoTajo.transform.localScale = new Vector3(alcance, alcance, 1f);
             Vector2 tam = mira.x != 0f ? new Vector2(26f, 40f) : new Vector2(40f, 26f);
-            dibujoTajo.transform.position = Piezas.Ajustar(CentroCuerpo + mira * 12f, tam);
+            dibujoTajo.transform.position = Piezas.Ajustar(CentroCuerpo + mira * 12f * alcance, tam * alcance);
             // Si pega hacia arriba, el tajo va detrás del cubo.
             dibujoTajo.sortingOrder = mira.y > 0.5f ? orden - 1 : orden + 1;
         }

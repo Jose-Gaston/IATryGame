@@ -196,6 +196,8 @@ public static class Vidas
         if (Minijuegos.Activo)
         {
             string resultado = Minijuegos.Fallo(out bool record);
+            Sonido.Parar();
+            Sonido.Efecto("GameOver");
             Reiniciar(record ? "> ¡NUEVO RÉCORD!_" : "> ¡FALLO!_", resultado, EscenaMenu);
             return;
         }
@@ -208,6 +210,13 @@ public static class Vidas
             Golpes = GolpesPorVida;
         }
         Avisar();
+
+        // El sonido: un golpe, o la bajada triste si se ha ido una vida entera
+        // (sin vidas suena el "game over", en SinVidas).
+        if (!(vidaPerdida && Quedan <= 0))
+        {
+            Sonido.Efecto(vidaPerdida ? "PerderVida" : "Golpe");
+        }
 
         if (vidaPerdida && Quedan <= 0)
         {
@@ -245,6 +254,8 @@ public static class Vidas
 
     private static void SinVidas()
     {
+        Sonido.Parar();
+        Sonido.Efecto("GameOver");
         // Infierno: un mensaje según lo lejos que has llegado, el oro de esta
         // pantalla y "Continuar" al menú. La partida se borra.
         if (Modo == Dificultad.Infierno)

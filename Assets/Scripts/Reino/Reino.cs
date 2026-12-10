@@ -18,6 +18,9 @@ using UnityEngine.UI;                  // Text
 //
 // Las coordenadas de los dibujos están en píxeles de la imagen (0,0 arriba a la
 // izquierda). Img(x, y) las pasa al mundo (0,0 en el centro y la y hacia arriba).
+//
+// En el modo minijuegos, Reino es "por oleadas": una sola sala, el prado libre,
+// y el script Oleadas se encarga de todo lo demás (ver Oleadas.cs).
 
 public class Reino : MonoBehaviour
 {
@@ -109,6 +112,25 @@ public class Reino : MonoBehaviour
     public Sprite Cuadrado => cuadrado;
     public bool Jugando => jugador.Controlable;
     public int Sala { get; private set; }
+    // El modo por oleadas (solo en minijuegos; null en la historia).
+    public Oleadas Oleadas { get; private set; }
+    // Un jefe nuevo de las oleadas (Rey Slime, Espantapájaros...), si hay uno.
+    public JefeOleada JefeOleada { get; set; }
+    public List<EnemigoReino> Enemigos => enemigos;
+    public List<MonedaReino> Monedas => monedas;
+    public Transform Raiz => raiz;
+    public Sprite MarcaGrande => marcaGrande;
+    public Sprite MarcaPiedra => marcaPiedra;
+    public Sprite Piedra => piedra;
+    public Sprite Aviso => aviso;
+    public Sprite Perla => perla;
+    public Text Contador => contador;
+    public Dialogo Dialogo => dialogo;
+
+    // Cada golpe (tajo, flecha, rayo...) lleva un número distinto: así a cada
+    // enemigo solo le da una vez cada golpe.
+    private static int golpes;
+    public int NuevoGolpe() { return ++golpes; }
 
     private readonly List<EnemigoReino> enemigos = new List<EnemigoReino>();
     private readonly List<MonedaReino> monedas = new List<MonedaReino>();
@@ -169,7 +191,7 @@ public class Reino : MonoBehaviour
 
         // Los corazones, arriba a la izquierda, los dibuja AvisoVidas (como en
         // todos los mundos). Debajo va el contador de monedas.
-        SpriteRenderer icono = Piezas.Crear(moneda[0], Color.white, 400, camara.transform, "IconoMoneda");
+        icono = Piezas.Crear(moneda[0], Color.white, 400, camara.transform, "IconoMoneda");
         icono.transform.localPosition = new Vector3(-240f + 8f + 3f, 135f - 18f - 4f, 10f);
 
         // El contador de monedas, al lado del icono.
@@ -188,8 +210,48 @@ public class Reino : MonoBehaviour
         jugador.Controlable = false;
     }
 
+    private SpriteRenderer icono;   // El icono de la moneda, junto al contador.
+
     private IEnumerator Start()
     {
+        // Modo minijuegos: Pesca (en un estanque grande, Pesca.cs) y Burbujas
+        // (bajo el cielo de Salto, Burbujas.cs). Aquí no se mueve el cubo ni
+        // se ve el contador de monedas de siempre: cada uno pinta lo suyo.
+        if (Minijuegos.Modo("Pesca") || Minijuegos.Modo("Burbujas"))
+        {
+            jugador.Visible = false;
+            contador.gameObject.SetActive(false);
+            icono.enabled = false;
+            if (Minijuegos.Modo("Pesca"))
+            {
+                Pesca pesca = gameObject.AddComponent<Pesca>();
+                pesca.Preparar(this);
+                yield return Fundir(1f, 0f, 0.6f);
+                pesca.Empezar();
+            }
+            else
+            {
+                Burbujas burbujas = gameObject.AddComponent<Burbujas>();
+                burbujas.Preparar(this);
+                yield return Fundir(1f, 0f, 0.6f);
+                burbujas.Empezar();
+            }
+            yield break;
+        }
+
+        // Modo minijuegos: Reino por oleadas en el prado libre.
+        if (Minijuegos.En(5))
+        {
+            jugador.TieneEspada = true;
+            CargarPrado();
+            Oleadas = gameObject.AddComponent<Oleadas>();
+            Oleadas.Preparar(this);
+            yield return Fundir(1f, 0f, 0.6f);
+            jugador.Controlable = true;
+            Oleadas.Empezar();
+            yield break;
+        }
+
         // En el reto del jefe final empiezas directamente en la cueva, con la
         // espada y sin frases: el gólem ya viene con todos sus bugs.
         if (Reto.En(6))
@@ -250,6 +312,38 @@ public class Reino : MonoBehaviour
         else if (n == 2) Sala2();
         else if (n == 3) Sala3();
         else Sala4();
+    }
+
+    // El prado de las oleadas: sin árboles, piedras ni agua. Solo el muro de
+    // arriba (por su arco entran los enemigos) y los bordes de la pantalla.
+    private void CargarPrado()
+    {
+        raiz = new GameObject("Prado").transform;
+        raiz.SetParent(transform, false);
+        Solidos.Clear();
+        Sala = 5;
+        Sprite prado = Resources.Load<Sprite>("ReinoOleadas/Fondo");
+        if (prado != null)
+        {
+            fondo.sprite = prado;
+        }
+        PonerCaja(Img(240f, 37f), new Vector2(480f, 76f), "muro");
+        PonerCaja(Img(-10f, 135f), new Vector2(20f, 300f), "borde");
+        PonerCaja(Img(490f, 135f), new Vector2(20f, 300f), "borde");
+        PonerCaja(Img(240f, 278f), new Vector2(520f, 20f), "borde");
+        entrada = Img(240f, 180f);
+        jugador.Colocar(entrada);
+        jugador.Mirar(Vector2.up);
+    }
+
+    // Un gólem para las oleadas, con sus dibujos de color y su vida.
+    public GolemReino PonerGolem(Sprite[] dibujos, Sprite[] conBug, Vector2 pos, int vida)
+    {
+        GolemReino g = new GameObject("Golem").AddComponent<GolemReino>();
+        g.transform.SetParent(raiz, false);
+        g.Preparar(this, dibujos, conBug, marcaGrande, marcaPiedra, piedra, pos, vida);
+        jefe = g;
+        return g;
     }
 
     // Lee "x y ancho alto qué" por línea, en píxeles de la imagen.
@@ -395,6 +489,7 @@ public class Reino : MonoBehaviour
                 Trocitos(m.Posicion + new Vector2(0f, 6f), MonedaReino.ColorBrillo, 4);
                 m.Coger();
                 Progreso.SumarMoneda();   // Se guardan para siempre.
+                Sonido.Efecto("Moneda");
                 EscribirContador();
             }
         }
@@ -478,6 +573,7 @@ public class Reino : MonoBehaviour
             PlayerPrefs.SetInt(ClavePez, 1);
             PlayerPrefs.Save();
             Progreso.SumarMonedas(premioPez);   // Un regalo fijo: no depende de la dificultad.
+            Sonido.Efecto("PowerUp");
             EscribirContador();
             avisoPez = 4f;
             StartCoroutine(TextoFlotante("+" + premioPez + "gold", yo + new Vector2(0f, 18f)));
@@ -546,7 +642,7 @@ public class Reino : MonoBehaviour
     private const string ClavePez = "PezPinguino";
 
     // Un texto que sube un poco y se desvanece (el "+500gold" encima de ti).
-    private IEnumerator TextoFlotante(string que, Vector2 donde)
+    public IEnumerator TextoFlotante(string que, Vector2 donde)
     {
         GameObject o = new GameObject("TextoFlotante");
         o.transform.SetParent(contador.transform.parent, false);
@@ -716,13 +812,13 @@ public class Reino : MonoBehaviour
 
     // La llama el cubo mientras dura el tajo. "golpe" es un número que cambia
     // en cada tajo: así cada enemigo solo se lleva un golpe por tajo.
-    public void Golpear(Vector2 centro, Vector2 tam, int golpe)
+    public void Golpear(Vector2 centro, Vector2 tam, int golpe, int dano = 1)
     {
         foreach (EnemigoReino e in enemigos.ToArray())
         {
             if (e != null && Piezas.Choca(centro, tam, e.Posicion + new Vector2(0f, 4f), e.Tam + new Vector2(0f, 8f)))
             {
-                e.Herir(jugador.Posicion, golpe);
+                e.Herir(centro, golpe, dano);
             }
         }
         foreach (SpriteRenderer a in arbustos.ToArray())
@@ -748,7 +844,11 @@ public class Reino : MonoBehaviour
         }
         if (jefe != null)
         {
-            jefe.Herir(centro, tam, golpe);
+            jefe.Herir(centro, tam, golpe, dano);
+        }
+        if (JefeOleada != null)
+        {
+            JefeOleada.Herir(centro, tam, golpe, dano);
         }
     }
 
@@ -757,6 +857,14 @@ public class Reino : MonoBehaviour
     public void EnemigoVencido(EnemigoReino e)
     {
         Trocitos(e.Posicion + new Vector2(0f, 5f), e.ColorTrozos, e.Falso ? 6 : 10);
+        if (Oleadas != null)
+        {
+            // En las oleadas, lo que suelta y los puntos los decide Oleadas.
+            enemigos.Remove(e);
+            Oleadas.EnemigoMuerto(e);
+            Destroy(e.gameObject);
+            return;
+        }
         if (!e.Falso)
         {
             posLlave = e.Posicion;
@@ -769,15 +877,16 @@ public class Reino : MonoBehaviour
         Destroy(e.gameObject);
     }
 
-    public void Disparar(Vector2 desde, Vector2 velocidad)
+    public BalaReino Disparar(Vector2 desde, Vector2 velocidad, Sprite dibujoBala = null)
     {
         BalaReino b = new GameObject("Perla").AddComponent<BalaReino>();
         b.transform.SetParent(raiz, false);
-        b.Lanzar(this, perla, desde, velocidad);
+        b.Lanzar(this, dibujoBala != null ? dibujoBala : perla, desde, velocidad);
         balas.Add(b);
+        return b;
     }
 
-    private void SoltarMoneda(Vector2 donde)
+    public void SoltarMoneda(Vector2 donde)
     {
         MonedaReino m = new GameObject("Moneda").AddComponent<MonedaReino>();
         m.transform.SetParent(raiz, false);
@@ -788,8 +897,17 @@ public class Reino : MonoBehaviour
     // El gólem ha caído.
     public void JefeVencido()
     {
+        if (Oleadas != null)
+        {
+            jefe = null;
+            Oleadas.JefeMuerto();
+            return;
+        }
         StartCoroutine(Final());
     }
+
+    // Posición del último jefe (para soltar el cofre donde cayó).
+    public Vector2 PosicionJefe => jefe != null ? jefe.Posicion : Vector2.zero;
 
     private IEnumerator Final()
     {
@@ -843,7 +961,7 @@ public class Reino : MonoBehaviour
         camara.transform.position = p;
     }
 
-    private void EscribirContador()
+    public void EscribirContador()
     {
         contador.text = "x" + Progreso.Monedas;   // Todas las que llevas en el juego.
     }

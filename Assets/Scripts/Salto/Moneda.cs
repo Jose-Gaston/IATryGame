@@ -28,6 +28,12 @@ public class Moneda : MonoBehaviour
         Dibujar();
     }
 
+    // Moverla a otro sitio (el imán del Salto infinito la atrae hacia ti).
+    public void Mover(Vector2 p)
+    {
+        posicion = p;
+    }
+
     public void Coger()
     {
         nivel.Trocitos(posicion, Dorado, 4);

@@ -119,6 +119,11 @@ public class FalloRebote : MonoBehaviour
     // La llama el partido cuando cambian los puntos.
     public void CambiarNivel(int puntosJugador, int puntosDelRival)
     {
+        // En el modo minijuegos (infinito) no hay bug: solo el juego.
+        if (Minijuegos.Activo)
+        {
+            return;
+        }
         puntosRival = puntosDelRival;
 
         // Desde el punto de inicio (2): con 2 es nivel 1, con 3 nivel 2 y con 4

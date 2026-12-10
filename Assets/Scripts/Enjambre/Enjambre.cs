@@ -417,6 +417,8 @@ public class Enjambre : MonoBehaviour
 
     public void DispararJugador(Vector2 desde)
     {
+        Sonido.Efecto("Disparo");
+        Sonido.Avanzar();   // La música nace de tus disparos.
         CrearBala(desde, new Vector2(0f, velocidadBalaJugador), TamBala, Crema, true, false);
     }
 
@@ -532,6 +534,7 @@ public class Enjambre : MonoBehaviour
             {
                 Explotar(monedaActual.Posicion, new Color32(242, 193, 78, 255), 4);
                 Progreso.Ganar(monedasPorCoger);   // 5 en medio; se guarda para siempre.
+                Sonido.Efecto("Moneda");
                 Destroy(monedaActual.gameObject);
                 monedaActual = null;
             }
@@ -577,6 +580,7 @@ public class Enjambre : MonoBehaviour
                 if (e.Tocado())
                 {
                     Explotar(e.Posicion, e.Color, 8);
+                    Sonido.Efecto("Explosion");
                     Destroy(e.gameObject);
                     enemigos.RemoveAt(j);
                     Minijuegos.Sumar();   // En el modo minijuegos, cada bicho es un punto.

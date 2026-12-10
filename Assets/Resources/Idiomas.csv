@@ -381,3 +381,81 @@ T267;Reino.cs;Gracias colega, toma esto;Gràcies, col·lega, té això;Thanks, b
 T268;NivelIslas.cs;HP UP;VIDES +;HP UP;HP UPP
 T269;Skins.cs;medio;mitjà;medium;medel
 T270;Skins.cs;infierno;infern;hell;helvete
+T271;Oleadas.cs;OLEADA {0};ONADA {0};WAVE {0};VÅG {0}
+T272;Oleadas.cs;nivel {0};nivell {0};level {0};nivå {0}
+T273;Oleadas.cs;Normal;Normal;Normal;Normal
+T274;Oleadas.cs;Blanco;Blanc;White;Vit
+T275;Oleadas.cs;Verde;Verd;Green;Grön
+T276;Oleadas.cs;Azul;Blau;Blue;Blå
+T277;Oleadas.cs;Lila;Lila;Purple;Lila
+T278;Oleadas.cs;Dorado;Daurat;Gold;Guld
+T279;Oleadas.cs;Gólem;Gòlem;Golem;Golem
+T280;Oleadas.cs;Rey Slime;Rei Slime;Slime King;Slimekungen
+T281;Oleadas.cs;Espantapájaros;Espantaocells;Scarecrow;Fågelskrämma
+T282;Oleadas.cs;Caballo de Troya;Cavall de Troia;Trojan Horse;Trojansk häst
+T283;Oleadas.cs;Seta Madre;Bolet Mare;Mother Mushroom;Svampmor
+T284;Oleadas.cs;¡Mejora extra!;Millora extra!;Bonus upgrade!;Extra uppgradering!
+T285;Oleadas.cs;pts;pts;pts;p
+T286;Oleadas.cs;> COFRE DEL JEFE_;> COFRE DEL CAP_;> BOSS CHEST_;> BOSSKISTA_
+T287;Oleadas.cs;Elige una habilidad:;Tria una habilitat:;Pick a skill:;Välj en förmåga:
+T288;Oleadas.cs;> OLEADA {0} SUPERADA_;> ONADA {0} SUPERADA_;> WAVE {0} CLEARED_;> VÅG {0} KLARAD_
+T289;Oleadas.cs;Elige una mejora:;Tria una millora:;Pick an upgrade:;Välj en uppgradering:
+T290;Oleadas.cs;Habilidad;Habilitat;Skill;Förmåga
+T291;Oleadas.cs;Nv;Nv;Lv;Nv
+T292;Oleadas.cs;Flechas + Enter, o haz clic;Fletxes + Enter, o fes clic;Arrows + Enter, or click;Pilar + Enter, eller klicka
+T293;Oleadas.cs;Cambiar ({0} oro);Canviar ({0} or);Reroll ({0} gold);Byt ({0} guld)
+T294;Oleadas.cs;> FIN DE LA PARTIDA_;> FI DE LA PARTIDA_;> GAME OVER_;> SPELET ÄR SLUT_
+T295;Oleadas.cs;Oleada;Onada;Wave;Våg
+T296;Oleadas.cs;Enemigos;Enemics;Enemies;Fiender
+T297;Oleadas.cs;Jefes;Caps;Bosses;Bossar
+T298;Oleadas.cs;Oro;Or;Gold;Guld
+T299;Oleadas.cs;Puntos;Punts;Points;Poäng
+T300;Oleadas.cs;¡NUEVO RÉCORD!;NOU RÈCORD!;NEW HIGH SCORE!;NYTT REKORD!
+T301;Oleadas.cs;Otra vez;Una altra vegada;Again;Igen
+T302;Oleadas.cs;Menú;Menú;Menu;Meny
+T303;Oleadas.cs;Espada larga;Espasa llarga;Long sword;Långt svärd
+T304;Oleadas.cs;El tajo llega más lejos.;El tall arriba més lluny.;Your slash reaches farther.;Hugget når längre.
+T305;Oleadas.cs;Filo;Tall;Edge;Egg
+T306;Oleadas.cs;Más daño.;Més mal.;More damage.;Mer skada.
+T307;Oleadas.cs;Botas;Botes;Boots;Stövlar
+T308;Oleadas.cs;Andas más rápido.;Camines més ràpid.;You move faster.;Du går snabbare.
+T309;Oleadas.cs;Corazón;Cor;Heart;Hjärta
+T310;Oleadas.cs;+1 vida y te cura.;+1 vida i et cura.;+1 life and heals you.;+1 liv och läker dig.
+T311;Oleadas.cs;Prisa;Pressa;Haste;Brådska
+T312;Oleadas.cs;Tajos más seguidos.;Talls més seguits.;Faster slashes.;Snabbare hugg.
+T313;Oleadas.cs;Imán;Imant;Magnet;Magnet
+T314;Oleadas.cs;El oro viene solo.;L'or ve sol.;Gold comes to you.;Guldet kommer till dig.
+T315;Oleadas.cs;Escudo;Escut;Shield;Sköld
+T316;Oleadas.cs;Para un golpe de vez en cuando.;Para un cop de tant en tant.;Blocks a hit now and then.;Stoppar ett slag då och då.
+T317;Oleadas.cs;Suerte;Sort;Luck;Tur
+T318;Oleadas.cs;Más oro y más objetos.;Més or i més objectes.;More gold and more items.;Mer guld och fler föremål.
+T319;Oleadas.cs;Tajo doble;Tall doble;Double slash;Dubbelhugg
+T320;Oleadas.cs;Golpeas delante y detrás.;Colpeges davant i darrere.;Hit in front and behind.;Slår framåt och bakåt.
+T321;Oleadas.cs;Voltereta larga;Tombarella llarga;Long roll;Lång rullning
+T322;Oleadas.cs;Ruedas más lejos y antes.;Rodes més lluny i abans.;Roll farther and sooner.;Rulla längre och oftare.
+T323;Oleadas.cs;Voltereta;Tombarella;Roll;Rullning
+T324;Oleadas.cs;Shift: ruedas y eres intocable.;Shift: rodes i ets intocable.;Shift: roll and you can't be hit.;Shift: rulla och bli osårbar.
+T325;Oleadas.cs;Arco;Arc;Bow;Pilbåge
+T326;Oleadas.cs;Dispara flechas al más cercano.;Dispara fletxes al més proper.;Shoots arrows at the nearest foe.;Skjuter pilar på närmaste fiende.
+T327;Oleadas.cs;Rayo;Llamp;Lightning;Blixt
+T328;Oleadas.cs;Cae un rayo cada pocos segundos.;Cau un llamp cada pocs segons.;Lightning strikes every few seconds.;En blixt slår ner med några sekunders mellanrum.
+T329;Oleadas.cs;Onda;Ona;Wave slash;Våghugg
+T330;Oleadas.cs;El tajo lanza una onda.;El tall llança una ona.;Your slash sends out a wave.;Hugget skickar iväg en våg.
+T331;Oleadas.cs;Espada giratoria;Espasa giratòria;Spinning sword;Snurrande svärd
+T332;Oleadas.cs;Una espada gira a tu alrededor.;Una espasa gira al teu voltant.;A sword spins around you.;Ett svärd snurrar runt dig.
+T333;Terminal.cs;Silenciar todo;Silenciar-ho tot;Mute all;Stäng av allt ljud
+T334;HudSalto.cs;VELOCIDAD x{0};VELOCITAT x{0};SPEED x{0};FART x{0}
+T335;Minijuegos.cs;Pesca;Pesca;Fishing;Fiske
+T336;Pesca.cs;¡Se escapó!;S'ha escapat!;It got away!;Den kom undan!
+T337;Pesca.cs;+1 anzuelo;+1 ham;+1 hook;+1 krok
+T338;Pesca.cs;Cebo dorado;Esquer daurat;Golden bait;Gyllene bete
+T339;Pesca.cs;Carrete;Rodet;Reel;Rulle
+T340;Pesca.cs;Red;Xarxa;Net;Nät
+T341;Minijuegos.cs;Burbujas;Bombolles;Bubbles;Bubblor
+T342;Burbujas.cs;RONDA {0};RONDA {0};ROUND {0};OMGÅNG {0}
+T343;Burbujas.cs;¡Ronda superada!;Ronda superada!;Round cleared!;Omgång klarad!
+T344;Burbujas.cs;Doble cable;Doble cable;Double cable;Dubbel kabel
+T345;Burbujas.cs;Reloj;Rellotge;Clock;Klocka
+T346;Burbujas.cs;Rápido;Ràpid;Rapid;Snabb
+T347;Burbujas.cs;+1 vida;+1 vida;+1 life;+1 liv
+T348;MenuMinijuegos.cs;Juega sin fin y bate tu récord.;Juga sense fi i bat el teu rècord.;Play endlessly and beat your record.;Spela i det oändliga och slå ditt rekord.

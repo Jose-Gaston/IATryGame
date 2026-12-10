@@ -248,6 +248,7 @@ public static class Skins
             return null;
         }
         Progreso.SumarMonedas(-PrecioTirada);
+        Sonido.Efecto("Gacha");
 
         Skin skin;
         // "Pity" (lástima): cada repetida suma un 5 % de que la siguiente
