@@ -73,7 +73,7 @@ public static class Skins
     }
 
     // Cómo se llama cada grupo en la tienda y en sus archivos.
-    private static readonly string[] NombreGrupo = { "Rebote", "Muro", "Enjambre", "Cubo", "Jefe" };
+    private static readonly string[] NombreGrupo = { "Ping Pong", "Brickbreak", "Ovni", "Cubo", "Monitor" };
     private static readonly string[] Archivo = { "Rebote", "Muro", "Nave", "Cubo", "Monitor" };
 
     // El mundo donde sale cada grupo por primera vez. Hasta llegar ahí, en la

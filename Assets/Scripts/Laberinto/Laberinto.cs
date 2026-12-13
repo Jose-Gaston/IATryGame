@@ -94,6 +94,7 @@ public class Laberinto : MonoBehaviour
     public bool HayMiedo => MiedoQueda > 0f;
     public float MiedoQueda { get; private set; }
     public Vector2 Jugador => cubo.Posicion;
+    public float DuracionMiedo => duracionMiedo;
     public float VelocidadError => velocidadError;
     public float VelocidadMiedo => velocidadMiedo;
     public float VelocidadVuelta => velocidadVuelta;
@@ -153,7 +154,17 @@ public class Laberinto : MonoBehaviour
             e.transform.SetParent(transform, false);
             Sprite[] suyos = { errores[i * 4], errores[i * 4 + 1], errores[i * 4 + 2], errores[i * 4 + 3] };
             e.Preparar(this, suyos, miedo, miedoFin, cuadrado, sitios[i], caracteres[i]);
+            // En el modo minijuegos, alguno sale de color (el dorado va aparte).
+            int nivel = MonstruosColor.Elegir(Minijuegos.Ronda, false);
+            if (nivel > 0)
+            {
+                e.PonerColor(nivel, DibujosDeColor(nivel));
+            }
             enemigos.Add(e);
+        }
+        if (Minijuegos.Activo)
+        {
+            StartCoroutine(ErrorDorado());
         }
         // Salen cuando empiezas a moverte: así nadie te pilla nada más llegar.
         while (!cubo.EnMarcha)
@@ -161,7 +172,9 @@ public class Laberinto : MonoBehaviour
             yield return null;
         }
         yield return new WaitForSeconds(primeraSalida * 0.5f);
-        foreach (EnemigoError e in enemigos)
+        // Sobre una copia (ToArray): mientras esperamos puede llegar el dorado
+        // a la lista, y una lista no se puede cambiar mientras se recorre.
+        foreach (EnemigoError e in enemigos.ToArray())
         {
             e.Soltar();
             yield return new WaitForSeconds(entreSalidas);
@@ -212,17 +225,23 @@ public class Laberinto : MonoBehaviour
             }
         }
 
-        // ¿Choca el cubo con algún Error?
-        foreach (EnemigoError e in enemigos)
+        // ¿Choca el cubo con algún Error? (Al revés: el dorado se quita de la lista.)
+        for (int i = enemigos.Count - 1; i >= 0; i--)
         {
+            EnemigoError e = enemigos[i];
             if (!Piezas.Choca(cubo.Posicion, TamChoque, e.Posicion, TamChoque))
             {
                 continue;
             }
-            if (e.Comestible)
+            if (e.Comestible && e.EsDorado)
+            {
+                ComerDorado(e);
+            }
+            else if (e.Comestible)
             {
                 e.Comido();
                 Restar(porError);
+                Minijuegos.Sumar(MonstruosColor.Puntos(5, e.Nivel));   // 5 puntos x su color.
             }
             else if (e.Peligroso && !cubo.Inmune)
             {
@@ -256,6 +275,62 @@ public class Laberinto : MonoBehaviour
         {
             Terminar();
         }
+    }
+
+    // --- ERRORES DE COLOR (modo minijuegos) -----------------------------------
+
+    // Los 4 dibujos de un Error de color: los 2 de Quest, repetidos (0, 1, 0, 1).
+    private static Sprite[] DibujosDeColor(int nivel)
+    {
+        Sprite[] dos = MonstruosColor.Dibujos("ReinoOleadas/E_Error", nivel, 2);
+        return new[] { dos[0], dos[1], dos[0], dos[1] };
+    }
+
+    // Desde la tercera ronda puede salir un Error dorado (cada ronda es más
+    // fácil que salga). Aparece lejos de ti, huye y, si no lo pillas en
+    // 14 segundos, se va.
+    private IEnumerator ErrorDorado()
+    {
+        int ronda = Minijuegos.Ronda;
+        if (ronda < 2 || Random.value > Mathf.Min(0.7f, 0.3f + 0.1f * (ronda - 2)))
+        {
+            yield break;
+        }
+        while (!cubo.EnMarcha)
+        {
+            yield return null;
+        }
+        yield return new WaitForSeconds(Random.Range(8f, 20f));
+        if (!Jugando || !BuscarDestino(out Vector2Int sitio))
+        {
+            yield break;
+        }
+        EnemigoError e = new GameObject("ErrorDorado").AddComponent<EnemigoError>();
+        e.transform.SetParent(transform, false);
+        Sprite[] dorados = DibujosDeColor(MonstruosColor.Dorado);
+        e.Preparar(this, dorados, miedo, miedoFin, cuadrado, sitio, EnemigoError.Caracter.Paseante);
+        e.PonerColor(MonstruosColor.Dorado, null);
+        e.Soltar();   // Sale en cuanto se acaba de escribir.
+        enemigos.Add(e);
+
+        yield return new WaitForSeconds(14f);
+        if (e != null && enemigos.Contains(e))
+        {
+            Chispas(e.Posicion);
+            enemigos.Remove(e);
+            e.Quitar();
+        }
+    }
+
+    // Te comes el dorado: gold (5 + media ronda) y 50 puntos (5 x 10).
+    private void ComerDorado(EnemigoError e)
+    {
+        Progreso.Ganar(5 + Minijuegos.Ronda / 2);
+        Minijuegos.Sumar(MonstruosColor.Puntos(5, MonstruosColor.Dorado));
+        Sonido.Efecto("Moneda");
+        Chispas(e.Posicion);
+        enemigos.Remove(e);
+        e.Quitar();
     }
 
     // --- MONEDAS --------------------------------------------------------------

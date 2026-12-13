@@ -51,6 +51,19 @@ public class EnemigoError : MonoBehaviour
     // primera vez que hacen falta y se guardan para no repetirlos.
     private static readonly Dictionary<Sprite, Sprite[]> partes = new Dictionary<Sprite, Sprite[]>();
 
+    // Su color en el modo minijuegos (MonstruosColor): 0 normal ... 5 dorado.
+    //   - Cada color corre un 5 % más.
+    //   - Lila: el susto le dura la mitad que a los demás.
+    //   - Dorado: siempre huye de ti, nunca hace daño y al comerlo da gold.
+    public int Nivel { get; private set; }
+    public bool EsDorado => Nivel == MonstruosColor.Dorado;
+    private float miedoPropio = -1f;   // Lila: segundos de susto que le quedan.
+
+    private float Rapidez => EsDorado ? 1.25f : 1f + 0.05f * Nivel;
+
+    // ¿Le queda poco susto? (Para parpadear en crema al final.)
+    private float QuedaMiedo => Nivel == 4 && miedoPropio > 0f ? miedoPropio : laberinto.MiedoQueda;
+
     public Vector2 Posicion => posicion;
     public bool Peligroso => estado == Estado.Normal;
     public bool Comestible => estado == Estado.Miedo;
@@ -80,12 +93,35 @@ public class EnemigoError : MonoBehaviour
         escrito = 0f;
     }
 
+    // Le pone un color (y sus dibujos, los mismos que en Quest).
+    public void PonerColor(int nivel, Sprite[] dibujos)
+    {
+        Nivel = nivel;
+        if (dibujos != null)
+        {
+            normal = dibujos;
+        }
+    }
+
+    // Se va sin que te lo comas (el dorado, si tardas): quita también su
+    // cursor y su marca, que no son hijos suyos.
+    public void Quitar()
+    {
+        Destroy(cursor.gameObject);
+        foreach (SpriteRenderer m in marca)
+        {
+            Destroy(m.gameObject);
+        }
+        Destroy(gameObject);
+    }
+
     // Ya puede salir de la casa.
     public void Soltar()
     {
         if (estado == Estado.Esperando)
         {
-            estado = laberinto.HayMiedo ? Estado.Miedo : Estado.Normal;
+            // El dorado sale ya huyendo; los demás, asustados si hay miedo.
+            estado = laberinto.HayMiedo || EsDorado ? Estado.Miedo : Estado.Normal;
         }
         else if (estado == Estado.Escribiendo)
         {
@@ -96,9 +132,17 @@ public class EnemigoError : MonoBehaviour
     // Has comido un punto grande: los que andan sueltos se asustan y se dan la vuelta.
     public void Asustar()
     {
+        if (EsDorado)
+        {
+            return;   // Ya va huyendo siempre.
+        }
         if (estado == Estado.Normal || estado == Estado.Miedo)
         {
             estado = Estado.Miedo;
+            if (Nivel == 4)
+            {
+                miedoPropio = laberinto.DuracionMiedo * 0.5f;   // El lila se asusta menos.
+            }
             if (posicion != Mapa.Centro(casilla))
             {
                 casilla += Mapa.Paso(-direccion);
@@ -109,7 +153,7 @@ public class EnemigoError : MonoBehaviour
 
     public void SeAcabaElMiedo()
     {
-        if (estado == Estado.Miedo)
+        if (estado == Estado.Miedo && !EsDorado)
         {
             estado = Estado.Normal;
         }
@@ -203,10 +247,20 @@ public class EnemigoError : MonoBehaviour
                 }
                 break;
             case Estado.Normal:
-                Mover(laberinto.VelocidadError * Time.deltaTime);
+                Mover(laberinto.VelocidadError * Rapidez * Time.deltaTime);
                 break;
             case Estado.Miedo:
-                Mover(laberinto.VelocidadMiedo * Time.deltaTime);
+                // El lila deja de tener miedo antes que los demás.
+                if (Nivel == 4 && miedoPropio > 0f)
+                {
+                    miedoPropio -= Time.deltaTime;
+                    if (miedoPropio <= 0f)
+                    {
+                        estado = Estado.Normal;
+                        break;
+                    }
+                }
+                Mover(laberinto.VelocidadMiedo * (EsDorado ? Rapidez : 1f) * Time.deltaTime);
                 break;
             case Estado.Volviendo:
                 Mover(laberinto.VelocidadVuelta * Time.deltaTime);
@@ -362,10 +416,10 @@ public class EnemigoError : MonoBehaviour
         }
 
         Sprite[] lista = normal;
-        if (estado == Estado.Miedo)
+        if (estado == Estado.Miedo && !EsDorado)   // El dorado huye con su color.
         {
             // En los últimos 2 segundos de miedo parpadea en crema.
-            bool fin = laberinto.MiedoQueda < 2f && (int)(laberinto.MiedoQueda * 6f) % 2 == 0;
+            bool fin = QuedaMiedo < 2f && (int)(QuedaMiedo * 6f) % 2 == 0;
             lista = fin ? miedoFin : miedo;
         }
 

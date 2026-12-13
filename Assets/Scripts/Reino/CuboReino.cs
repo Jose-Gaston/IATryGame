@@ -235,10 +235,13 @@ public class CuboReino : MonoBehaviour
         dir = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         pega = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E);
 
-        // En el móvil: joystick y botón de espada en pantalla (el botón solo
-        // sale cuando ya tienes la espada; en Reino no se salta). En las
-        // oleadas, con la voltereta, sale el botón azul de voltereta (Shift).
-        ControlesMovil.Mostrar(false, TieneEspada, PuedeRodar);
+        // En el móvil: joystick y un botón en pantalla (en Reino no se salta).
+        // Sin espada, el botón es una mano, para poder cogerla. Con espada es
+        // el de atacar, y vuelve a ser la mano si hay algo que coger al lado
+        // (el pez). En las oleadas, con la voltereta, sale también el botón
+        // azul de voltereta (Shift).
+        bool algo = reino.AlgoQueCoger;
+        ControlesMovil.Mostrar(false, TieneEspada, PuedeRodar, !TieneEspada || algo, algo);
         if (ControlesMovil.Activo)
         {
             dir += ControlesMovil.Eje;

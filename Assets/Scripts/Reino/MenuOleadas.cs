@@ -264,7 +264,9 @@ public class MenuOleadas : Terminal
 
             Texto(m.nombre, x + 54f, y + 52f, Crema, TextAnchor.UpperCenter);
             Texto(m.habilidad ? "Habilidad" : (m.rara ? "Rara" : "Común"), x + 54f, y + 64f, col, TextAnchor.UpperCenter);
-            Text d = Texto(m.desc, x + 54f, y + 80f, Gris, TextAnchor.UpperCenter);
+            // En el móvil no hay Shift: la voltereta es el botón azul.
+            bool botonAzul = m.clave == "Voltereta" && ControlesMovil.Activo;
+            Text d = Texto(botonAzul ? "Botón azul: ruedas y eres intocable." : m.desc, x + 54f, y + 80f, Gris, TextAnchor.UpperCenter);
             d.horizontalOverflow = HorizontalWrapMode.Wrap;
             d.rectTransform.sizeDelta = new Vector2(98f, 24f);
 
@@ -287,7 +289,8 @@ public class MenuOleadas : Terminal
             o.zona = new Rect(x, y, ancho, 124f);
         }
 
-        Texto("Flechas + Enter, o haz clic", 240f, 196f, Gris, TextAnchor.UpperCenter);
+        // En el móvil no hay teclas: se toca la carta y ya está.
+        Texto(ControlesMovil.Activo ? "Toca para elegir" : "Flechas + Enter, o haz clic", 240f, 196f, Gris, TextAnchor.UpperCenter);
         bool puede = Progreso.Monedas >= coste;
         Opcion cambio = Nueva(Idioma.F("Cambiar ({0} oro)", coste), 196f, 212f, () => cambiar());
         cambio.gris = !puede;

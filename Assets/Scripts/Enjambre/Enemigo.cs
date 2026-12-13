@@ -32,6 +32,10 @@ public class Enemigo : MonoBehaviour
 
     public SpriteRenderer Dibujo { get; private set; }
 
+    // Su color en el modo minijuegos (MonstruosColor): 0 normal, 1 blanco,
+    // 2 verde, 3 azul, 4 lila, 5 dorado.
+    public int Nivel { get; set; }
+
     // En el reto del jefe final, los bichos se parten en dos al morir.
     // Las mitades ya no se parten más.
     public bool Mitad { get; set; }

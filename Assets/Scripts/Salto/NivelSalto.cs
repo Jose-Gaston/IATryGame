@@ -152,6 +152,15 @@ public abstract class NivelSalto : MonoBehaviour
         return m;
     }
 
+    // Unas monedas en fila encima de "centro" (las suelta un enemigo dorado).
+    public void SoltarMonedas(Vector2 centro, int cuantas)
+    {
+        for (int i = 0; i < cuantas; i++)
+        {
+            PonerMoneda(centro + new Vector2((i - (cuantas - 1) / 2f) * 12f, 16f));
+        }
+    }
+
     // Crea un enemigo apoyado en el suelo (su parte de abajo en "pie").
     public EnemigoSalto PonerEnemigo(EnemigoSalto.Forma forma, Sprite[] dibujos, Vector2 pie, bool miraDerecha, Sprite bala = null)
     {

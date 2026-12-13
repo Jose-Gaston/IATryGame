@@ -6,39 +6,36 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Menu.unity
+    path: Assets/Scenes/Menu/00_Menu.unity
     guid: 02de45625cc001e45bc1cbc7f9045250
   - enabled: 1
-    path: Assets/Scenes/Intro.unity
+    path: Assets/Scenes/Juego/00_Intro.unity
     guid: 938569bed93d0ba45b5e7cf68b45bd17
   - enabled: 1
-    path: Assets/Scenes/Rebote.unity
+    path: Assets/Scenes/Juego/01_Rebote.unity
     guid: 59b06059f046aab4ba7757d945a8c21d
   - enabled: 1
-    path: Assets/Scenes/Muro.unity
+    path: Assets/Scenes/Juego/02_Muro.unity
     guid: 6a5dd448049783a4dbc76cfd3ac2f390
   - enabled: 1
-    path: Assets/Scenes/Enjambre.unity
+    path: Assets/Scenes/Juego/03_Enjambre.unity
     guid: c674025fea9601b44ace0825214543c6
   - enabled: 1
-    path: Assets/Scenes/Laberinto.unity
+    path: Assets/Scenes/Juego/04_Laberinto.unity
     guid: d3a8884d8c6e2ae44961de3906e0f329
   - enabled: 1
-    path: Assets/Scenes/Salto.unity
+    path: Assets/Scenes/Juego/05_Salto.unity
     guid: 77bd2bcda3041b948aefc3a62dfddc81
   - enabled: 1
-    path: Assets/Scenes/Salto2.unity
+    path: Assets/Scenes/Juego/06_Salto2.unity
     guid: ab49c01f50e9dc340a66ea580b4592d2
   - enabled: 1
-    path: Assets/Scenes/Reino.unity
+    path: Assets/Scenes/Juego/07_Reino.unity
     guid: 9b436de306ee9d44a94b997d6ee4f1b8
   - enabled: 1
-    path: Assets/Scenes/Principal.unity
-    guid: fc7e0985fc7208847ac7632ce2a37078
-  - enabled: 1
-    path: Assets/Scenes/Jefe.unity
+    path: Assets/Scenes/Juego/08_Jefe.unity
     guid: abd4f0db8bae3744cb3bd8587f413077
   - enabled: 1
-    path: Assets/Scenes/Final.unity
+    path: Assets/Scenes/Juego/09_Final.unity
     guid: 10966eddf2d35db41a8a461d0b3443ea
   m_configObjects: {}

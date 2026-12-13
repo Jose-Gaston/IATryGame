@@ -28,7 +28,7 @@ public class Enjambre : MonoBehaviour
     [SerializeField] private Sprite[] moscas = new Sprite[8];
     [SerializeField] private Sprite[] polillas = new Sprite[8];
     [SerializeField] private Sprite[] escarabajos = new Sprite[8];
-    [Tooltip("La moneda girando (los mismos dibujos que en Salto).")]
+    [Tooltip("La moneda de Salto. Si falta, no salen monedas; pero se dibuja la grande de Resources/Monedas (MonedaEnjambre.Grande).")]
     [SerializeField] private Sprite[] moneda;
 
     [Header("Entrada")]
@@ -254,12 +254,28 @@ public class Enjambre : MonoBehaviour
                 // A veces sale un escarabajo: aguanta dos disparos.
                 bool escarabajo = Random.value < probabilidadEscarabajo;
                 Sprite[] tipo = escarabajo ? escarabajos : dibujos;
+                Sprite alaArriba = tipo[f * 2];
+                Sprite alaAbajo = tipo[f * 2 + 1];
+                Color color = ColoresFila[f % ColoresFila.Length];
+                int golpes = escarabajo ? 2 : 1;
 
-                SpriteRenderer r = Piezas.Crear(tipo[f * 2], Color.white, 2, transform, escarabajo ? "Escarabajo" : "Bicho");
+                // En el modo minijuegos, algunos salen de color (cada ronda más):
+                // aguantan un golpe más por cada color y dan más puntos.
+                int nivel = MonstruosColor.Elegir(Minijuegos.Ronda);
+                if (nivel > 0)
+                {
+                    string bicho = escarabajo ? "Escarabajo" : (dibujos == moscas ? "Mosca" : "Polilla");
+                    alaArriba = MonstruosColor.DibujoOvni(bicho, nivel, true);
+                    alaAbajo = MonstruosColor.DibujoOvni(bicho, nivel, false);
+                    color = MonstruosColor.ColorDe(nivel);
+                    golpes += nivel;
+                }
+
+                SpriteRenderer r = Piezas.Crear(alaArriba, Color.white, 2, transform, escarabajo ? "Escarabajo" : "Bicho");
                 Enemigo e = r.gameObject.AddComponent<Enemigo>();
                 Vector2 sitio = new Vector2((c - (columnas - 1) / 2f) * separacion.x, -f * separacion.y);
-                e.Preparar(tipo[f * 2], tipo[f * 2 + 1], ColoresFila[f % ColoresFila.Length],
-                           escarabajo ? 2 : 1, f, c, sitio);
+                e.Preparar(alaArriba, alaAbajo, color, golpes, f, c, sitio);
+                e.Nivel = nivel;
 
                 // Las filas pares entran por la izquierda y las impares por la
                 // derecha, uno detrás de otro, como una fila de hormigas.
@@ -375,6 +391,17 @@ public class Enjambre : MonoBehaviour
     private void DispararFormacion(bool diagonal)
     {
         Enemigo elegido = enemigos[Random.Range(0, enemigos.Count)];
+
+        // Los verdes y los azules disparan más a menudo: la mitad de las
+        // veces dispara la columna de uno de ellos, si queda alguno.
+        if (Random.value < 0.5f)
+        {
+            List<Enemigo> tiradores = enemigos.FindAll(x => x.Nivel == 2 || x.Nivel == 3);
+            if (tiradores.Count > 0)
+            {
+                elegido = tiradores[Random.Range(0, tiradores.Count)];
+            }
+        }
         foreach (Enemigo e in enemigos)
         {
             if (e.Columna == elegido.Columna && e.Sitio.y < elegido.Sitio.y)
@@ -523,6 +550,21 @@ public class Enjambre : MonoBehaviour
     private MonedaEnjambre monedaActual;   // Solo hay una a la vez.
     private const int monedasPorCoger = 5;  // Lo que vale cada moneda (en medio).
     private float relojMoneda = 8f;        // Segundos hasta la siguiente.
+    private int valorMonedaActual = monedasPorCoger;   // La del bicho dorado vale más.
+
+    // Un bicho dorado suelta la moneda grande en tu línea, justo debajo de
+    // donde ha caído. Vale 5 + la mitad de la ronda. Si había otra, la cambia.
+    private void SoltarMonedaDorada(float x)
+    {
+        if (monedaActual != null)
+        {
+            Destroy(monedaActual.gameObject);
+        }
+        monedaActual = new GameObject("Moneda").AddComponent<MonedaEnjambre>();
+        monedaActual.transform.SetParent(transform, false);
+        monedaActual.Preparar(MonedaEnjambre.Grande(), new Vector2(Mathf.Clamp(x, -200f, 200f), nave.Posicion.y), vidaMoneda + 2f, 1f);
+        valorMonedaActual = 5 + Minijuegos.Ronda / 2;
+    }
 
     // Mientras juegas, de vez en cuando sale una moneda en tu línea, a un
     // lado al azar. Pasa por encima con la nave para cogerla.
@@ -533,7 +575,8 @@ public class Enjambre : MonoBehaviour
             if (nave.Controlable && nave.Choca(monedaActual.Posicion, MonedaEnjambre.Tam))
             {
                 Explotar(monedaActual.Posicion, new Color32(242, 193, 78, 255), 4);
-                Progreso.Ganar(monedasPorCoger);   // 5 en medio; se guarda para siempre.
+                Progreso.Ganar(valorMonedaActual);   // 5 en medio; se guarda para siempre.
+                valorMonedaActual = monedasPorCoger;
                 Sonido.Efecto("Moneda");
                 Destroy(monedaActual.gameObject);
                 monedaActual = null;
@@ -542,6 +585,7 @@ public class Enjambre : MonoBehaviour
             {
                 Destroy(monedaActual.gameObject);
                 monedaActual = null;
+                valorMonedaActual = monedasPorCoger;
             }
             return;
         }
@@ -566,7 +610,8 @@ public class Enjambre : MonoBehaviour
         }
         monedaActual = new GameObject("Moneda").AddComponent<MonedaEnjambre>();
         monedaActual.transform.SetParent(transform, false);
-        monedaActual.Preparar(moneda, new Vector2(Mathf.Clamp(x, -200f, 200f), nave.Posicion.y), vidaMoneda);
+        // La moneda grande, dibujada a su tamaño (sin ampliar).
+        monedaActual.Preparar(MonedaEnjambre.Grande(), new Vector2(Mathf.Clamp(x, -200f, 200f), nave.Posicion.y), vidaMoneda, 1f);
     }
 
     // ¿Ha dado tu bala a algo? Si mata a un bicho, explota.
@@ -583,12 +628,19 @@ public class Enjambre : MonoBehaviour
                     Sonido.Efecto("Explosion");
                     Destroy(e.gameObject);
                     enemigos.RemoveAt(j);
-                    Minijuegos.Sumar();   // En el modo minijuegos, cada bicho es un punto.
+                    // En el modo minijuegos, cada bicho es un punto (x su color).
+                    Minijuegos.Sumar(MonstruosColor.Puntos(1, e.Nivel));
 
                     // En el reto, un bicho entero se parte en dos mitades.
-                    if (Reto.En(3) && !e.Mitad)
+                    // En los minijuegos, también el lila.
+                    if ((Reto.En(3) || e.Nivel == 4) && !e.Mitad)
                     {
                         Partir(e);
+                    }
+                    // El dorado suelta la moneda grande.
+                    if (e.Nivel == MonstruosColor.Dorado)
+                    {
+                        SoltarMonedaDorada(e.Posicion.x);
                     }
                 }
                 return true;

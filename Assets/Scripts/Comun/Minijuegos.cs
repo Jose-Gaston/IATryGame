@@ -31,15 +31,15 @@ public static class Minijuegos
 
     public static readonly Juego[] Lista =
     {
-        new Juego { mundo = 0, escena = "01_Rebote",    nombre = "Rebote",    listo = true },
-        new Juego { mundo = 1, escena = "02_Muro",      nombre = "Muro",      listo = true },
-        new Juego { mundo = 2, escena = "03_Enjambre",  nombre = "Enjambre",  listo = true },
-        new Juego { mundo = 3, escena = "04_Laberinto", nombre = "Laberinto", listo = true },
-        new Juego { mundo = 4, escena = "05_Salto",     nombre = "Salto",     listo = true },
-        new Juego { mundo = 5, escena = "07_Reino",     nombre = "Reino",     listo = true },
-        new Juego { mundo = 5, escena = "07_Reino",     nombre = "Pesca",     listo = true, modo = "Pesca", icono = "Pesca/Icono_Pesca" },
+        new Juego { mundo = 0, escena = "01_Rebote",    nombre = "Ping Pong", listo = true },
+        new Juego { mundo = 1, escena = "02_Muro",      nombre = "Brickbreak", listo = true },
+        new Juego { mundo = 2, escena = "03_Enjambre",  nombre = "Ovni",      listo = true },
+        new Juego { mundo = 3, escena = "04_Laberinto", nombre = "Waka",      listo = true },
+        new Juego { mundo = 4, escena = "05_Salto",     nombre = "Jumper",    listo = true },
+        new Juego { mundo = 5, escena = "07_Reino",     nombre = "Quest",     listo = true },
+        new Juego { mundo = 5, escena = "07_Reino",     nombre = "Fisher",    listo = true, modo = "Pesca", icono = "Pesca/Icono_Pesca" },
         // Burbujas sale cuando has visto al jefe (mundo 6), pero se juega en la escena de Reino.
-        new Juego { mundo = 6, escena = "07_Reino",     nombre = "Burbujas",  listo = true, modo = "Burbujas", icono = "Burbujas/Icono_Burbujas" },
+        new Juego { mundo = 6, escena = "07_Reino",     nombre = "Bubbles",   listo = true, modo = "Burbujas", icono = "Burbujas/Icono_Burbujas" },
     };
 
     // Cuánto más rápido va todo en cada ronda (un 12 % más cada vez).

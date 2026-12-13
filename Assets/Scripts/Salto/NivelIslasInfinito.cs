@@ -314,6 +314,17 @@ public partial class NivelIslas
             e = PonerEnemigo(EnemigoSalto.Forma.Andante, gomi ? gominola : escarabajo, new Vector2(x, Suelo), true, perla);
             e.ColorTrozos = gomi ? Rosa : Menta;
         }
+        // En el modo minijuegos, algunos salen de color (más cuanto más lejos
+        // llegas: cada 2000 píxeles cuenta como una ronda más).
+        int color = MonstruosColor.Elegir((int)(hechoHasta / 2000f));
+        if (color > 0)
+        {
+            string clase = e.Tipo == EnemigoSalto.Forma.Brincador ? "Brincador"
+                         : e.Tipo == EnemigoSalto.Forma.Tirador ? "Caracol"
+                         : (e.ColorTrozos == Rosa ? "Gominola" : "Escarabajo");
+            e.PonerColor(color, MonstruosColor.Dibujos("ReinoOleadas/E_" + clase, color, 2));
+        }
+
         // Que no ande hasta la zona donde caes.
         e.LimiteIzquierdo = desde;
         e.LimiteDerecho = derecha - 8f;

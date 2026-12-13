@@ -283,6 +283,11 @@ public class Pausa : Terminal
         Cerrar();
         Time.timeScale = 1f;
         Reto.Olvidar();   // Si estabas en un reto del jefe, se olvida.
+        if (Minijuegos.Activo)
+        {
+            // Se guarda el récord (si lo has batido) y se vuelve a la lista de minijuegos.
+            Minijuegos.Fallo(out bool _);
+        }
         SceneManager.LoadScene(escenaMenu);
     }
 
@@ -304,8 +309,19 @@ public class Pausa : Terminal
         CrearOpciones(marcar);
     }
 
+    // En los minijuegos la pausa es distinta (ver MontarPrincipalMinijuego):
+    // no tiene la línea "Controles", así que las demás suben una.
+    private bool EnMinijuego => Minijuegos.Activo && mundo >= 0;
+    private int LineaOpciones => EnMinijuego ? 1 : 2;
+    private int LineaVolver => EnMinijuego ? 2 : 3;
+
     private void MontarPrincipal()
     {
+        if (EnMinijuego)
+        {
+            MontarPrincipalMinijuego();
+            return;
+        }
         Panel(160f, 70f, 160f, 104f);
         bordeDerecho = 320f;
         Texto("> PAUSA_", 166f, 75f, Oscuro);
@@ -315,24 +331,55 @@ public class Pausa : Terminal
         Nueva("Volver al menú", 178f, 148f, () => Mostrar(Pantalla.Confirmar, 1));
     }
 
-    // Solo los controles del mundo en el que estás: así no hay spoilers.
-    private void MontarControles()
+    // La pausa de los minijuegos: los controles a la vista nada más pausar
+    // (sin submenú), con los puntos y el récord arriba, y debajo Continuar,
+    // Opciones y Volver al menú.
+    private void MontarPrincipalMinijuego()
     {
-        Panel(65f, 80f, 350f, 100f);
+        Panel(65f, 56f, 350f, 156f);
         bordeDerecho = 415f;
-        // Los minijuegos que cambian los controles tienen su propia tira (en
-        // Resources/Controles): las oleadas (con la voltereta), Pesca y Burbujas.
-        string nombre = Progreso.Nombres[mundo];
+        Sprite dibujo = TiraActual(out string nombre);
+        Texto(Idioma.T("> PAUSA:") + " " + Idioma.T(nombre).ToUpper() + "_", 71f, 61f, Oscuro);
+        Text marcador = Texto(Idioma.T("Puntos:") + " " + Minijuegos.Puntos + "   " + Idioma.T("Récord:") + " "
+                              + Minijuegos.Record(Minijuegos.Actual), 409f, 61f, Gris);
+        marcador.alignment = TextAnchor.UpperRight;
+        marcador.rectTransform.pivot = new Vector2(1f, 1f);
+        Colocar(marcador.rectTransform, 409f, 61f);
+        Caja(71f, 75f, 338f, 1f, Hex(0x2a3a30), contenido);   // Rayita de separación.
+        Image tira = Caja(75f, 82f, 330f, 58f, Color.white, contenido);
+        tira.sprite = Idioma.Dibujo(dibujo);   // En el idioma elegido.
+        Caja(71f, 146f, 338f, 1f, Hex(0x2a3a30), contenido);
+        Nueva("Continuar", 83f, 156f, Cerrar);
+        Nueva("Opciones", 83f, 174f, () => Mostrar(Pantalla.Opciones));
+        Nueva("Volver al menú", 83f, 192f, () => Mostrar(Pantalla.Confirmar, 1));
+    }
+
+    // La tira de controles de este mundo y su nombre. Los minijuegos que
+    // cambian los controles tienen su propia tira (en Resources/Controles):
+    // las oleadas (con la voltereta), Pesca y Burbujas.
+    private Sprite TiraActual(out string nombre)
+    {
+        nombre = Progreso.Nombres[mundo];
         Sprite dibujo = tiras[mundo];
         string propia = null;
-        if (Minijuegos.Modo("Pesca")) { propia = "pesca"; nombre = "Pesca"; }
-        else if (Minijuegos.Modo("Burbujas")) { propia = "burbujas"; nombre = "Burbujas"; }
+        if (Minijuegos.Modo("Pesca")) { propia = "pesca"; }
+        else if (Minijuegos.Modo("Burbujas")) { propia = "burbujas"; }
+        if (EnMinijuego) nombre = Minijuegos.Lista[Minijuegos.Actual].nombre;   // Fisher, Bubbles...
         else if (Minijuegos.En(5)) { propia = "oleadas"; }
         if (propia != null)
         {
             Sprite s = Resources.Load<Sprite>("Controles/Pausa_" + propia);
             if (s != null) dibujo = s;
         }
+        return dibujo;
+    }
+
+    // Solo los controles del mundo en el que estás: así no hay spoilers.
+    private void MontarControles()
+    {
+        Panel(65f, 80f, 350f, 100f);
+        bordeDerecho = 415f;
+        Sprite dibujo = TiraActual(out string nombre);
         Texto(Idioma.T("> CONTROLES:") + " " + Idioma.T(nombre).ToUpper() + "_", 71f, 85f, Oscuro);
         Image tira = Caja(75f, 100f, 330f, 58f, Color.white, contenido);
         tira.sprite = Idioma.Dibujo(dibujo);   // En el idioma elegido.
@@ -349,7 +396,7 @@ public class Pausa : Terminal
         Volumen("Efectos", ClaveEfectos, 158f, 112f, 250f, redibujar);
         Silenciar(158f, 128f, 314f, redibujar);
         PantallaCompleta(158f, 144f, 318f, redibujar);
-        Nueva("Volver", 158f, 168f, () => Mostrar(Pantalla.Principal, 2));
+        Nueva("Volver", 158f, 168f, () => Mostrar(Pantalla.Principal, LineaOpciones));
     }
 
     private void MontarConfirmar()
@@ -357,10 +404,19 @@ public class Pausa : Terminal
         Panel(130f, 90f, 220f, 76f);
         bordeDerecho = 350f;
         Texto("> ¿VOLVER AL MENÚ?_", 136f, 95f, Oscuro);
-        Texto("Empezarás este mundo", 142f, 112f, Gris);
-        Texto("desde el principio.", 142f, 123f, Gris);
+        if (EnMinijuego)
+        {
+            // En los minijuegos se acaba la partida (el récord sí se guarda).
+            Texto("Se acaba la partida,", 142f, 112f, Gris);
+            Texto("pero se guarda el récord.", 142f, 123f, Gris);
+        }
+        else
+        {
+            Texto("Empezarás este mundo", 142f, 112f, Gris);
+            Texto("desde el principio.", 142f, 123f, Gris);
+        }
         Nueva("Sí", 160f, 144f, IrAlMenu);
-        Nueva("No", 240f, 144f, () => Mostrar(Pantalla.Principal, 3));
+        Nueva("No", 240f, 144f, () => Mostrar(Pantalla.Principal, LineaVolver));
     }
 
     // Escape: en el menú de la pausa la cierra; en lo demás, vuelve atrás.
@@ -370,8 +426,8 @@ public class Pausa : Terminal
         {
             case Pantalla.Principal: Cerrar(); break;
             case Pantalla.Controles: Mostrar(Pantalla.Principal, 1); break;
-            case Pantalla.Opciones: Mostrar(Pantalla.Principal, 2); break;
-            case Pantalla.Confirmar: Mostrar(Pantalla.Principal, 3); break;
+            case Pantalla.Opciones: Mostrar(Pantalla.Principal, LineaOpciones); break;
+            case Pantalla.Confirmar: Mostrar(Pantalla.Principal, LineaVolver); break;
         }
     }
 }

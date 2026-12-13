@@ -6,10 +6,10 @@ using UnityEngine;  // Lo básico de Unity
 
 public class MonedaEnjambre : MonoBehaviour
 {
-    // Se dibuja al doble que las monedas de Salto (6 x 8), para que se vea bien.
+    // En Ovni la moneda ocupa el doble que las de Salto (6 x 8), para que se vea bien.
     private const int Escala = 2;
 
-    // Lo que ocupa, ya agrandada.
+    // Lo que ocupa para cogerla (12 x 16).
     public static readonly Vector2 Tam = new Vector2(6f * Escala, 8f * Escala);
 
     private Sprite[] fotogramas;
@@ -23,8 +23,28 @@ public class MonedaEnjambre : MonoBehaviour
     // ¿Se ha acabado su tiempo? Enjambre la quita entonces.
     public bool Caducada => vida <= 0f;
 
-    // "escala": a qué tamaño se dibuja (Enjambre al doble; Laberinto y el
-    // jefe a tamaño normal). Lo que ocupa para cogerla es siempre Tam.
+    // La moneda grande de Ovni: 4 dibujos de 12 x 16 hechos a ese tamaño (en
+    // Resources/Monedas). Antes se ampliaba al doble la de Salto, y sus píxeles
+    // salían gordos al lado de los bichos, que tienen píxeles normales.
+    // "static" = se cargan una sola vez y las comparten todas las monedas.
+    private static Sprite[] grande;
+
+    public static Sprite[] Grande()
+    {
+        if (grande == null)
+        {
+            grande = new Sprite[4];
+            for (int i = 0; i < 4; i++)
+            {
+                grande[i] = Resources.Load<Sprite>("Monedas/MonedaOvni_" + i);
+            }
+        }
+        return grande;
+    }
+
+    // "escala": a qué tamaño se dibuja. Ovni usa Grande() a escala 1;
+    // Laberinto y el jefe, la de Salto a escala 1. Lo que ocupa para cogerla
+    // es siempre Tam.
     public void Preparar(Sprite[] f, Vector2 centro, float segundos, float escala = Escala)
     {
         fotogramas = f;

@@ -38,6 +38,7 @@ public class EnemigoSalto : MonoBehaviour
     private bool enSuelo;
 
     public Vector2 Posicion => posicion;
+    public Forma Tipo => forma;   // Cómo se mueve (para saber qué bicho es).
     // La caja con la que choca: un poco más pequeña que el dibujo, para ser justos.
     public Vector2 Tam { get; private set; }
     // Todos se pueden pisar (también el cactus).
@@ -50,6 +51,33 @@ public class EnemigoSalto : MonoBehaviour
 
     // De qué color son los trocitos cuando lo aplastas.
     public Color ColorTrozos { get; set; } = Color.white;
+
+    // Su color en el modo minijuegos (MonstruosColor): 0 normal ... 5 dorado.
+    //   - Pisotones: Normal, Blanco y Verde 1; Azul y Lila 2; Dorado 3.
+    //   - Verde: el que anda da saltitos de vez en cuando.
+    //   - Azul: anda más deprisa (y el brincador se prepara antes).
+    //   - Lila: el caracol dispara dos bolitas seguidas.
+    //   - Dorado: suelta 3 monedas al aplastarlo.
+    public int Nivel { get; private set; }
+    private int pisotones = 1;        // Los que le quedan por aguantar.
+    private float destello;           // Parpadea tras un pisotón que no lo mata.
+    private float saltito;            // Verde: segundos hasta el siguiente saltito.
+    private float segundaBala = -1f;  // Lila: segundos hasta la segunda bolita.
+
+    // Le pone un color (y los dibujos de ese color, los de Quest).
+    public void PonerColor(int nivel, Sprite[] dibujosColor)
+    {
+        Nivel = nivel;
+        if (dibujosColor != null && dibujosColor.Length > 0 && dibujosColor[0] != null)
+        {
+            dibujos = dibujosColor;
+        }
+        pisotones = nivel == MonstruosColor.Dorado ? 3 : (nivel >= 3 ? 2 : 1);
+        ColorTrozos = MonstruosColor.ColorDe(nivel);
+        saltito = Random.Range(1.2f, 2.4f);
+    }
+
+    private float Rapidez => Nivel == 3 ? 1.5f : 1f;
 
     public void Preparar(NivelSalto n, Forma f, Sprite[] d, Vector2 pie, bool miraDerecha, Sprite proyectil)
     {
@@ -93,7 +121,7 @@ public class EnemigoSalto : MonoBehaviour
 
         switch (forma)
         {
-            case Forma.Andante: Andar(dt, 34f); break;
+            case Forma.Andante: Andar(dt, 34f * Rapidez); break;
             case Forma.Pincho: Andar(dt, 20f); break;
             case Forma.Saltarin: Saltitos(dt); break;
             case Forma.Tirador: Disparar(dt); break;
@@ -116,6 +144,17 @@ public class EnemigoSalto : MonoBehaviour
             direccion = -direccion;
         }
         vel.x = direccion * rapidez;
+
+        // El verde da un saltito de vez en cuando.
+        if (Nivel == 2 && enSuelo)
+        {
+            saltito -= dt;
+            if (saltito <= 0f)
+            {
+                vel.y = 170f;
+                saltito = Random.Range(1.4f, 2.6f);
+            }
+        }
         Caer(dt);
     }
 
@@ -154,7 +193,7 @@ public class EnemigoSalto : MonoBehaviour
         {
             vel.x = 0f;
             bool cerca = Mathf.Abs(aTi.x) < 120f && Mathf.Abs(aTi.y) < 70f;
-            if (agachado < 0f && cerca && reloj > 1.2f)
+            if (agachado < 0f && cerca && reloj > (Nivel == 3 ? 0.7f : 1.2f))
             {
                 agachado = 0f;   // Empieza a agacharse.
                 direccion = aTi.x < 0f ? -1 : 1;
@@ -186,10 +225,27 @@ public class EnemigoSalto : MonoBehaviour
         if (reloj > 2.2f && aTiro)
         {
             reloj = 0f;
-            Proyectil p = new GameObject("Bala").AddComponent<Proyectil>();
-            p.transform.SetParent(nivel.transform, false);
-            p.Lanzar(nivel, bala, posicion + new Vector2(direccion * (Tam.x / 2f + 2f), 1f), direccion * 110f);
+            Bolita();
+            if (Nivel == 4)
+            {
+                segundaBala = 0.3f;   // El lila dispara otra enseguida.
+            }
         }
+        if (segundaBala > 0f)
+        {
+            segundaBala -= dt;
+            if (segundaBala <= 0f)
+            {
+                Bolita();
+            }
+        }
+    }
+
+    private void Bolita()
+    {
+        Proyectil p = new GameObject("Bala").AddComponent<Proyectil>();
+        p.transform.SetParent(nivel.transform, false);
+        p.Lanzar(nivel, bala, posicion + new Vector2(direccion * (Tam.x / 2f + 2f), 1f), direccion * 110f);
     }
 
     private void Volar(float dt)
@@ -228,6 +284,15 @@ public class EnemigoSalto : MonoBehaviour
         if (desdeArriba && SePisa)
         {
             j.Rebotar(230f);
+            pisotones--;
+            if (pisotones > 0)
+            {
+                // Aguanta: parpadea y suelta unos trocitos.
+                destello = 0.35f;
+                nivel.Trocitos(posicion, ColorTrozos, 3);
+                Sonido.Efecto("Golpe", 0.6f, 1.2f);
+                return;
+            }
             Aplastar();
         }
         else
@@ -239,6 +304,12 @@ public class EnemigoSalto : MonoBehaviour
     public void Aplastar()
     {
         nivel.Trocitos(posicion, ColorTrozos, 8);
+        // En el modo minijuegos: 10 puntos x su color, y el dorado suelta monedas.
+        Minijuegos.Sumar(MonstruosColor.Puntos(10, Nivel));
+        if (Nivel == MonstruosColor.Dorado)
+        {
+            nivel.SoltarMonedas(posicion, 3);
+        }
         if (forma == Forma.Volador)
         {
             espera = 4f;   // El error vuelve dentro de un rato.
@@ -249,7 +320,12 @@ public class EnemigoSalto : MonoBehaviour
 
     private void Dibujar()
     {
-        dibujo.enabled = true;
+        // Tras un pisotón que aguanta, parpadea un momento.
+        if (destello > 0f)
+        {
+            destello -= Time.deltaTime;
+        }
+        dibujo.enabled = destello <= 0f || (int)(destello * 20f) % 2 == 0;
         int fotograma = (int)(reloj * 4f) % dibujos.Length;
         if (forma == Forma.Saltarin) fotograma = enSuelo ? 0 : 1;
         if (forma == Forma.Brincador) fotograma = enSuelo ? 0 : 1;

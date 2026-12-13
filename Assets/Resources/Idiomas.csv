@@ -459,3 +459,10 @@ T345;Burbujas.cs;Reloj;Rellotge;Clock;Klocka
 T346;Burbujas.cs;Rápido;Ràpid;Rapid;Snabb
 T347;Burbujas.cs;+1 vida;+1 vida;+1 life;+1 liv
 T348;MenuMinijuegos.cs;Juega sin fin y bate tu récord.;Juga sense fi i bat el teu rècord.;Play endlessly and beat your record.;Spela i det oändliga och slå ditt rekord.
+T349;Pausa.cs;> PAUSA:;> PAUSA:;> PAUSE:;> PAUS:
+T350;Pausa.cs;Se acaba la partida,;S'acaba la partida,;The run will end,;Omgången tar slut,
+T351;Pausa.cs;pero se guarda el récord.;però es desa el rècord.;but your record is saved.;men rekordet sparas.
+T352;Reino.cs;¿Dónde vas, tronqui? ¡Pilla la espada!;On vas, tronqui? Agafa l'espasa!;Where are you going, dude? Grab the sword!;Vart ska du, polarn? Plocka upp svärdet!
+T353;Reino.cs;¡Dale al botón para usarla!;Prem el botó per fer-la servir!;Press the button to use it!;Tryck på knappen för att använda det!
+T354;MenuOleadas.cs;Toca para elegir;Toca per triar;Tap to choose;Tryck för att välja
+T355;Oleadas.cs;Botón azul: ruedas y eres intocable.;Botó blau: rodes i ets intocable.;Blue button: roll and you can't be hit.;Blå knappen: rulla och bli osårbar.

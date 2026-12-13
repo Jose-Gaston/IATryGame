@@ -30,7 +30,9 @@ public static class Progreso
     // Cómo se llama cada mundo para el jugador (en el menú y en la pausa).
     public static readonly string[] Nombres =
     {
-        "Palas", "Ladrillos", "Naves", "Laberinto", "Plataformas", "Aventura", "Jefe final",
+        // Cada juego tiene su nombre, el mismo en todos los idiomas (no se
+        // traduce). Son los mismos que en la lista de minijuegos.
+        "Ping Pong", "Brickbreak", "Ovni", "Waka", "Jumper", "Quest", "Jefe final",
     };
 
     // Nombres con los que se guarda en el ordenador del jugador (PlayerPrefs).

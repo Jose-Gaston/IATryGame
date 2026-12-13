@@ -89,6 +89,9 @@ public class Reino : MonoBehaviour
         "¿Dónde vas, tronqui? ¡Pilla la espada con ESPACIO!";
     [TextArea] [SerializeField] private string fraseEspada = "¡Epa! ¡Siento el poder!";
     [TextArea] [SerializeField] private string fraseUsaEspada = "¡Dale con ESPACIO para usarla!";
+    // En el móvil no hay tecla espacio: las mismas frases, sin nombrarla.
+    [TextArea] [SerializeField] private string fraseSinEspadaMovil = "¿Dónde vas, tronqui? ¡Pilla la espada!";
+    [TextArea] [SerializeField] private string fraseUsaEspadaMovil = "¡Dale al botón para usarla!";
     [TextArea] [SerializeField] private string frasePez = "Gracias colega, toma esto";
     [TextArea] [SerializeField] private string fraseVirus =
         "Esta es la última prueba. Si la superas, te las verás conmigo, y te aseguro que no quieres eso.";
@@ -535,6 +538,15 @@ public class Reino : MonoBehaviour
         }
     }
 
+    // ¿Tienes al alcance de la mano el pez o la espada clavada?
+    // El pez, desde cualquier punto de la orilla (la de la izquierda queda a 54).
+    private bool PezCerca => dibujoPez != null && Vector2.Distance(jugador.Posicion, Img(400f, 220f)) < 62f;
+    private bool EspadaCerca => espada != null && Vector2.Distance(jugador.Posicion, Img(240f, 140f)) < 30f;
+
+    // En el móvil, la mano parpadea cuando hay algo que coger (la sala 1 es la
+    // única con cosas para coger).
+    public bool AlgoQueCoger => Sala == 1 && (PezCerca || EspadaCerca);
+
     private void VigilarSala1()
     {
         Vector2 yo = jugador.Posicion;
@@ -556,7 +568,7 @@ public class Reino : MonoBehaviour
         if (avisoPez > 0f) avisoPez -= Time.deltaTime;
 
         // ¿Estás en la orilla, junto al pez, y pulsas? Lo pescas.
-        if (dibujoPez != null && jugador.Pulso && Vector2.Distance(yo, Img(400f, 220f)) < 44f)
+        if (jugador.Pulso && PezCerca)
         {
             Trocitos(dibujoPez.transform.position, new Color32(255, 154, 60, 255), 6);
             Destroy(dibujoPez.gameObject);
@@ -585,11 +597,11 @@ public class Reino : MonoBehaviour
         }
         else if (avisoUsar > 0f)
         {
-            bocadillo.Decir(fraseUsaEspada, Img(291f, 104f));
+            bocadillo.Decir(ControlesMovil.Activo ? fraseUsaEspadaMovil : fraseUsaEspada, Img(291f, 104f));
         }
         else if (avisoSalida > 0f)
         {
-            bocadillo.Decir(fraseSinEspada, Img(291f, 104f));
+            bocadillo.Decir(ControlesMovil.Activo ? fraseSinEspadaMovil : fraseSinEspada, Img(291f, 104f));
         }
         else if (aPinguino < 90f)
         {
@@ -601,7 +613,7 @@ public class Reino : MonoBehaviour
         }
 
         // ¿Estás junto a la espada y pulsas? Es tuya.
-        if (espada != null && jugador.Pulso && Vector2.Distance(yo, Img(240f, 140f)) < 30f)
+        if (jugador.Pulso && EspadaCerca)
         {
             avisoSalida = 0f;
             StartCoroutine(CogerEspada());
