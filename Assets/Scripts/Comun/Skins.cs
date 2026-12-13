@@ -15,7 +15,7 @@ using UnityEngine;                  // Lo básico de Unity
 // También se pueden comprar directamente: común 50 g, rara 150 g y
 // legendaria 300 g.
 //
-// Todo se guarda con PlayerPrefs (en el ordenador del jugador), igual que
+// Todo se guarda con Guardado (en el ordenador del jugador), igual que
 // las monedas: no se pierde nunca, ni empezando partida nueva.
 //
 // Los dibujos están en Assets/Resources/Skins y se cargan por su nombre:
@@ -192,19 +192,19 @@ public static class Skins
         {
             return Superada(s.requisito);
         }
-        return PlayerPrefs.GetInt(Clave(s), 0) == 1;
+        return Guardado.GetInt(Clave(s), 0) == 1;
     }
 
     private static void Dar(Skin s)
     {
-        PlayerPrefs.SetInt(Clave(s), 1);
-        PlayerPrefs.Save();
+        Guardado.SetInt(Clave(s), 1);
+        Guardado.Save();
     }
 
     // La que llevas puesta en ese grupo (la original si no has elegido otra).
     public static Skin Puesta(GrupoSkin g)
     {
-        string id = PlayerPrefs.GetString("SkinPuesta_" + Archivo[(int)g], "original");
+        string id = Guardado.GetString("SkinPuesta_" + Archivo[(int)g], "original");
         Skin s = Lista(g).Find(k => k.id == id);
         return s != null && Tiene(s) ? s : Lista(g)[0];
     }
@@ -215,8 +215,8 @@ public static class Skins
         {
             return;
         }
-        PlayerPrefs.SetString("SkinPuesta_" + Archivo[(int)s.grupo], s.id);
-        PlayerPrefs.Save();
+        Guardado.SetString("SkinPuesta_" + Archivo[(int)s.grupo], s.id);
+        Guardado.Save();
     }
 
     // ------------------------------------------------------------------
@@ -290,13 +290,13 @@ public static class Skins
     // por grupo, para que no se pierda al cerrar el juego.
     public static int Pity(GrupoSkin g)
     {
-        return PlayerPrefs.GetInt("Pity_" + Archivo[(int)g], 0);
+        return Guardado.GetInt("Pity_" + Archivo[(int)g], 0);
     }
 
     private static void PonerPity(GrupoSkin g, int valor)
     {
-        PlayerPrefs.SetInt("Pity_" + Archivo[(int)g], Mathf.Min(valor, 100));
-        PlayerPrefs.Save();
+        Guardado.SetInt("Pity_" + Archivo[(int)g], Mathf.Min(valor, 100));
+        Guardado.Save();
     }
 
     // ------------------------------------------------------------------
@@ -307,15 +307,15 @@ public static class Skins
     // para las más fáciles (si te pasas el difícil, tienes la de medio y fácil).
     public static void Superar(Dificultad d)
     {
-        PlayerPrefs.SetInt("Superado_" + (int)d, 1);
-        PlayerPrefs.Save();
+        Guardado.SetInt("Superado_" + (int)d, 1);
+        Guardado.Save();
     }
 
     public static bool Superada(Dificultad d)
     {
         for (int k = (int)d; k <= (int)Dificultad.Infierno; k++)
         {
-            if (PlayerPrefs.GetInt("Superado_" + k, 0) == 1)
+            if (Guardado.GetInt("Superado_" + k, 0) == 1)
             {
                 return true;
             }
@@ -387,14 +387,14 @@ public static class Skins
         {
             foreach (Skin s in DeGacha(g))
             {
-                PlayerPrefs.SetInt(Clave(s), dar ? 1 : 0);
+                Guardado.SetInt(Clave(s), dar ? 1 : 0);
             }
-            PlayerPrefs.DeleteKey("SkinPuesta_" + Archivo[(int)g]);
+            Guardado.DeleteKey("SkinPuesta_" + Archivo[(int)g]);
         }
         for (int k = 0; k < 4; k++)
         {
-            PlayerPrefs.SetInt("Superado_" + k, dar ? 1 : 0);
+            Guardado.SetInt("Superado_" + k, dar ? 1 : 0);
         }
-        PlayerPrefs.Save();
+        Guardado.Save();
     }
 }

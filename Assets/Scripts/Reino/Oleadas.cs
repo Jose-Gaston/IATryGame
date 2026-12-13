@@ -615,11 +615,11 @@ public class Oleadas : MonoBehaviour
 
         // El récord de oleada (aparte del de puntos, que guarda Minijuegos).
         string claveOleada = "RecordOleada_Reino";
-        bool recordOleada = Oleada > PlayerPrefs.GetInt(claveOleada, 0);
+        bool recordOleada = Oleada > Guardado.GetInt(claveOleada, 0);
         if (recordOleada)
         {
-            PlayerPrefs.SetInt(claveOleada, Oleada);
-            PlayerPrefs.Save();
+            Guardado.SetInt(claveOleada, Oleada);
+            Guardado.Save();
         }
         int indice = Minijuegos.Actual;
         int puntos = Minijuegos.Puntos;

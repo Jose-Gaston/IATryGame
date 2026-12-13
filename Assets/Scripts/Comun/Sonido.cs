@@ -183,7 +183,7 @@ public class Sonido : MonoBehaviour
         {
             return 0f;
         }
-        return PlayerPrefs.GetInt(clave, 4) / 5f;
+        return Guardado.GetInt(clave, 4) / 5f;
     }
 
     // ------------------------------------------------------------------
@@ -199,11 +199,11 @@ public class Sonido : MonoBehaviour
 
     public static bool Silencio
     {
-        get { return PlayerPrefs.GetInt(ClaveSilencio, 0) == 1; }
+        get { return Guardado.GetInt(ClaveSilencio, 0) == 1; }
         set
         {
-            PlayerPrefs.SetInt(ClaveSilencio, value ? 1 : 0);
-            PlayerPrefs.Save();
+            Guardado.SetInt(ClaveSilencio, value ? 1 : 0);
+            Guardado.Save();
             CambioSilencio?.Invoke();
         }
     }

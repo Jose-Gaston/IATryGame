@@ -35,20 +35,20 @@ public static class Progreso
         "Ping Pong", "Brickbreak", "Ovni", "Waka", "Jumper", "Quest", "Jefe final",
     };
 
-    // Nombres con los que se guarda en el ordenador del jugador (PlayerPrefs).
+    // Nombres con los que se guarda en el ordenador del jugador (Guardado).
     private const string ClaveMaximo = "MundoMaximo";
     private const string ClaveActual = "MundoActual";
 
     // El mundo más avanzado al que se ha llegado. -1 si aún no ha jugado.
     public static int MundoMaximo
     {
-        get { return PlayerPrefs.GetInt(ClaveMaximo, -1); }
+        get { return Guardado.GetInt(ClaveMaximo, -1); }
     }
 
     // El mundo de la partida que está a medias. -1 si no hay ninguna.
     public static int MundoActual
     {
-        get { return PlayerPrefs.GetInt(ClaveActual, -1); }
+        get { return Guardado.GetInt(ClaveActual, -1); }
     }
 
     // ¿Ha llegado ya a este mundo (o a uno posterior)?
@@ -81,9 +81,9 @@ public static class Progreso
     // Lo visto se queda: los dibujos de los controles no se vuelven a tapar.
     public static void BorrarPartida()
     {
-        PlayerPrefs.DeleteKey(ClaveActual);
-        PlayerPrefs.DeleteKey(ClaveMapache);
-        PlayerPrefs.Save();
+        Guardado.DeleteKey(ClaveActual);
+        Guardado.DeleteKey(ClaveMapache);
+        Guardado.Save();
     }
 
     // ------------------------------------------------------------------
@@ -96,7 +96,7 @@ public static class Progreso
 
     public static int Monedas
     {
-        get { return PlayerPrefs.GetInt(ClaveMonedas, 0); }
+        get { return Guardado.GetInt(ClaveMonedas, 0); }
     }
 
     // Avisa cada vez que cambian las monedas, para redibujar los contadores.
@@ -144,12 +144,12 @@ public static class Progreso
 
     // Suma (o resta, con un número negativo) varias monedas de golpe. Se
     // guardan en el momento: aunque mueras o salgas al menú, no se pierden.
-    // PlayerPrefs las guarda en el ordenador del jugador (en la versión web,
+    // Guardado las guarda en el ordenador del jugador (en la versión web,
     // en el almacenamiento del navegador), así que siguen ahí al volver a jugar.
     public static void SumarMonedas(int cuantas)
     {
-        PlayerPrefs.SetInt(ClaveMonedas, Mathf.Max(0, Monedas + cuantas));
-        PlayerPrefs.Save();
+        Guardado.SetInt(ClaveMonedas, Mathf.Max(0, Monedas + cuantas));
+        Guardado.Save();
         if (CambioMonedas != null)
         {
             CambioMonedas();
@@ -169,11 +169,11 @@ public static class Progreso
 
     public static bool MapacheVisto
     {
-        get { return PlayerPrefs.GetInt(ClaveMapache, 0) == 1; }
+        get { return Guardado.GetInt(ClaveMapache, 0) == 1; }
         set
         {
-            PlayerPrefs.SetInt(ClaveMapache, value ? 1 : 0);
-            PlayerPrefs.Save();
+            Guardado.SetInt(ClaveMapache, value ? 1 : 0);
+            Guardado.Save();
         }
     }
 
@@ -200,22 +200,22 @@ public static class Progreso
         }
         if (mundo > MundoMaximo)
         {
-            PlayerPrefs.SetInt(ClaveMaximo, mundo);
+            Guardado.SetInt(ClaveMaximo, mundo);
         }
         // En los retos del jefe vuelves a mundos de antes, pero tu partida
         // sigue estando en el jefe: esos viajes no cuentan.
         if (Reto.Mundo == 0 && !Minijuegos.Activo)
         {
-            PlayerPrefs.SetInt(ClaveActual, mundo);
+            Guardado.SetInt(ClaveActual, mundo);
         }
-        PlayerPrefs.Save();   // En la web, así se guarda ya y no al cerrar.
+        Guardado.Save();   // En la web, así se guarda ya y no al cerrar.
     }
 
     // Lo borra todo (para probar el menú como alguien que no ha jugado).
     public static void Olvidar()
     {
-        PlayerPrefs.DeleteKey(ClaveMaximo);
-        PlayerPrefs.DeleteKey(ClaveActual);
-        PlayerPrefs.Save();
+        Guardado.DeleteKey(ClaveMaximo);
+        Guardado.DeleteKey(ClaveActual);
+        Guardado.Save();
     }
 }

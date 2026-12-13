@@ -44,11 +44,11 @@ public static class Vidas
     // para que "Continuar" siga con la misma.
     public static Dificultad Modo
     {
-        get { return (Dificultad)PlayerPrefs.GetInt(ClaveDificultad, (int)Dificultad.Medio); }
+        get { return (Dificultad)Guardado.GetInt(ClaveDificultad, (int)Dificultad.Medio); }
         set
         {
-            PlayerPrefs.SetInt(ClaveDificultad, (int)value);
-            PlayerPrefs.Save();
+            Guardado.SetInt(ClaveDificultad, (int)value);
+            Guardado.Save();
         }
     }
 
@@ -69,11 +69,11 @@ public static class Vidas
     // Las vidas que te quedan. También se guardan, para "Continuar".
     public static int Quedan
     {
-        get { return Mathf.Clamp(PlayerPrefs.GetInt(ClaveVidas, Maximas), 0, Maximas); }
+        get { return Mathf.Clamp(Guardado.GetInt(ClaveVidas, Maximas), 0, Maximas); }
         private set
         {
-            PlayerPrefs.SetInt(ClaveVidas, value);
-            PlayerPrefs.Save();
+            Guardado.SetInt(ClaveVidas, value);
+            Guardado.Save();
         }
     }
 

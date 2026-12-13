@@ -92,7 +92,7 @@ public static class Minijuegos
     // El mejor resultado de cada minijuego, guardado para siempre.
     public static int Record(int indice)
     {
-        return PlayerPrefs.GetInt(ClaveRecord(indice), 0);
+        return Guardado.GetInt(ClaveRecord(indice), 0);
     }
 
     // Empieza un minijuego desde el menú.
@@ -138,8 +138,8 @@ public static class Minijuegos
         nuevoRecord = Puntos > Record(Actual);
         if (nuevoRecord)
         {
-            PlayerPrefs.SetInt(ClaveRecord(Actual), Puntos);
-            PlayerPrefs.Save();
+            Guardado.SetInt(ClaveRecord(Actual), Puntos);
+            Guardado.Save();
         }
         string texto = Idioma.T("Puntos:") + " " + Puntos + "   " + Idioma.T("Récord:") + " " + Record(Actual);
         Activo = false;

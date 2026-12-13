@@ -130,17 +130,17 @@ public abstract class Terminal : MonoBehaviour
     // vuelve a 0). "redibujar" vuelve a montar la pantalla con esta opción marcada.
     protected void Volumen(string nombre, string clave, float x, float y, float xBarras, Action<int> redibujar)
     {
-        int nivel = PlayerPrefs.GetInt(clave, 4);
+        int nivel = Guardado.GetInt(clave, 4);
         int indice = opciones.Count;   // Su número en la lista, para volver a marcarla.
 
         Opcion o = Nueva(nombre, x, y, () =>
         {
-            PlayerPrefs.SetInt(clave, (PlayerPrefs.GetInt(clave, 4) + 1) % 6);
+            Guardado.SetInt(clave, (Guardado.GetInt(clave, 4) + 1) % 6);
             redibujar(indice);
         });
         o.cambiar = d =>
         {
-            PlayerPrefs.SetInt(clave, Mathf.Clamp(PlayerPrefs.GetInt(clave, 4) + d, 0, 5));
+            Guardado.SetInt(clave, Mathf.Clamp(Guardado.GetInt(clave, 4) + d, 0, 5));
             redibujar(indice);
         };
 

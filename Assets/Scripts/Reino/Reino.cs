@@ -388,8 +388,8 @@ public class Reino : MonoBehaviour
         dibujoPinguino = Dibujo(pinguino, centroPinguino, Orden(Img(0f, 146f).y), "Pinguino");
 
         // El pez secreto, quieto en el estanque. Sin brillo ni nada: si no lo
-        // buscas, no lo ves. Solo una vez para siempre (PlayerPrefs).
-        if (pez != null && !llevasPez && PlayerPrefs.GetInt(ClavePez, 0) == 0)
+        // buscas, no lo ves. Solo una vez para siempre (Guardado).
+        if (pez != null && !llevasPez && Guardado.GetInt(ClavePez, 0) == 0)
         {
             dibujoPez = Dibujo(pez, Img(400.5f, 220.5f), Orden(Img(0f, 199f).y), "Pez");
         }
@@ -582,8 +582,8 @@ public class Reino : MonoBehaviour
         if (llevasPez && aPinguino < 45f)
         {
             llevasPez = false;
-            PlayerPrefs.SetInt(ClavePez, 1);
-            PlayerPrefs.Save();
+            Guardado.SetInt(ClavePez, 1);
+            Guardado.Save();
             Progreso.SumarMonedas(premioPez);   // Un regalo fijo: no depende de la dificultad.
             Sonido.Efecto("PowerUp");
             EscribirContador();

@@ -40,11 +40,11 @@ public static class Idioma
     // El idioma elegido (0 = español). Se guarda para la próxima vez.
     public static int Actual
     {
-        get { return Mathf.Clamp(PlayerPrefs.GetInt(Clave, 0), 0, Codigos.Length - 1); }
+        get { return Mathf.Clamp(Guardado.GetInt(Clave, 0), 0, Codigos.Length - 1); }
         set
         {
-            PlayerPrefs.SetInt(Clave, value);
-            PlayerPrefs.Save();
+            Guardado.SetInt(Clave, value);
+            Guardado.Save();
             TraducirEscena();   // Lo que ya está en pantalla, también.
             if (Cambio != null)
             {
