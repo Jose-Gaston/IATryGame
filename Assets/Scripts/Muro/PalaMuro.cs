@@ -1,8 +1,9 @@
 using UnityEngine;  // MonoBehaviour, Input, Camera, Mathf...
 
 // Tu pala en el Muro. Es la misma idea que en Rebote, pero tumbada:
-// ahora se mueve a izquierda y derecha, con el teclado (A/D o flechas)
-// o siguiendo el dedo o el ratón mientras lo mantienes pulsado.
+// ahora se mueve a izquierda y derecha, con el teclado (A/D o flechas), con
+// las dos flechas del móvil (abajo a la derecha), o siguiendo el dedo o el ratón
+// mientras lo mantienes pulsado.
 
 public class PalaMuro : MonoBehaviour
 {
@@ -34,16 +35,20 @@ public class PalaMuro : MonoBehaviour
             return;
         }
 
-        // En el móvil, Unity convierte el dedo en "ratón", así que sirve igual.
-        if (Input.GetMouseButton(0))
+        // En el móvil, dos flechas juntas a la derecha: se juega con un pulgar.
+        ControlesMovil.MostrarFlechas(ControlesMovil.Flechas.JuntasDerecha);
+
+        // ¿Arrastras el dedo (o el ratón) por el campo, fuera de los botones?
+        if (ControlesMovil.Eje.x == 0f && ControlesMovil.DedoLibre(out Vector2 dedo))
         {
-            SeguirPuntero();
+            SeguirPuntero(dedo);
         }
         else
         {
             // "Horizontal" ya viene configurado en Unity: D y la flecha derecha
             // dan 1, A y la flecha izquierda dan -1, y sin pulsar nada da 0.
-            float direccion = Input.GetAxisRaw("Horizontal");
+            // Los botones del móvil dan lo mismo. Clamp evita ir al doble con los dos.
+            float direccion = Mathf.Clamp(Input.GetAxisRaw("Horizontal") + ControlesMovil.Eje.x, -1f, 1f);
             x += direccion * velocidad * Time.deltaTime;
         }
 
@@ -55,10 +60,10 @@ public class PalaMuro : MonoBehaviour
     }
 
     // Acerca la pala hacia donde está el dedo o el ratón, sin teletransportarse.
-    private void SeguirPuntero()
+    private void SeguirPuntero(Vector2 dedo)
     {
         // ScreenToWorldPoint traduce de píxeles de pantalla a unidades del juego.
-        Vector3 punto = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector3 punto = Camera.main.ScreenToWorldPoint(dedo);
         x = Mathf.MoveTowards(x, punto.x, velocidadDedo * Time.deltaTime);
     }
 }

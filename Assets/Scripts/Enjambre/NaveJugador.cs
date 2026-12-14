@@ -1,7 +1,7 @@
 using UnityEngine;  // Lo básico de Unity
 
 // Tu nave. Se mueve a izquierda y derecha como la pala del Muro (teclado,
-// o siguiendo el dedo o el ratón) y dispara sola cada 0,35 segundos.
+// botones del móvil, o siguiendo el dedo o el ratón) y dispara sola cada 0,35 segundos.
 // Si te dan, parpadea y durante 2 segundos no te pueden volver a dar.
 // Cada golpe te quita una vida (Vidas).
 
@@ -119,15 +119,18 @@ public class NaveJugador : MonoBehaviour
     {
         float x = posicion.x;
 
-        // En el móvil, Unity convierte el dedo en "ratón", así que sirve igual.
-        if (Input.GetMouseButton(0))
+        // En el móvil, dos flechas juntas a la derecha. También puedes
+        // arrastrar el dedo (o el ratón) por fuera de los botones.
+        ControlesMovil.MostrarFlechas(ControlesMovil.Flechas.JuntasDerecha);
+        if (ControlesMovil.Eje.x == 0f && ControlesMovil.DedoLibre(out Vector2 dedo))
         {
-            Vector3 punto = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Vector3 punto = Camera.main.ScreenToWorldPoint(dedo);
             x = Mathf.MoveTowards(x, punto.x, velocidadDedo * Time.deltaTime);
         }
         else
         {
-            x += Input.GetAxisRaw("Horizontal") * velocidad * Time.deltaTime;
+            float direccion = Mathf.Clamp(Input.GetAxisRaw("Horizontal") + ControlesMovil.Eje.x, -1f, 1f);
+            x += direccion * velocidad * Time.deltaTime;
         }
 
         Colocar(new Vector2(Mathf.Clamp(x, -limite, limite), posicion.y));

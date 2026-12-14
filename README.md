@@ -40,13 +40,14 @@ A 2D pixel art game made with Unity, where every world plays like a different ar
 
 | | Keyboard and mouse | Touch |
 |---|---|---|
-| **Ping Pong, Brickbreak, Ovni** | Mouse or arrow keys | Drag your finger |
-| **Waka** | Arrow keys or WASD | Swipe |
-| **Jumper** | Arrow keys or A/D to move, Space or W to jump | Joystick and button |
+| **Ping Pong** | Mouse or arrow keys | Up and down buttons, or drag |
+| **Brickbreak, Ovni** | Mouse or arrow keys | Left and right buttons, or drag |
+| **Waka** | Arrow keys or WASD | D-pad, or swipe |
+| **Jumper** | Arrow keys or A/D to move, Space or W to jump | Left and right buttons, and jump |
 | **Quest** | Arrow keys or WASD to move, Space or E to attack, Shift to dodge (endless mode) | Joystick and button |
 | **Fisher** | Arrow keys or WASD to move, Space or click to fish | Joystick and tap |
-| **Bubbles** | Arrow keys or A/D to move, Space to shoot | Joystick and button |
-| **Final boss** | A/D to move, Up or W to jump, Space for the sword | Joystick and buttons |
+| **Bubbles** | Arrow keys or A/D to move, Space to shoot | Left and right buttons, and shoot |
+| **Final boss** | A/D to move, Up or W to jump, Space for the sword | Left and right buttons, jump and sword |
 
 ## How it works
 

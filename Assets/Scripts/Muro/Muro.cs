@@ -77,6 +77,13 @@ public class Muro : MonoBehaviour
     private float relojDisparar, relojVelocidad, relojPala, relojBala;
     private SpriteRenderer dibujoEscudo;
 
+    // Cuánto de grande está la pala: 1 normal, 1,5 agrandada, 0,6 encogida.
+    // No vale mirar su localScale: la pala de siempre es un cuadradito de
+    // 4 x 4 estirado x10, y las skins van sin estirar. Con esto da igual.
+    // Lo leen las pelotas y los power-ups para saber cuánto mide.
+    public float TamanoPala { get; private set; } = 1f;
+    private Vector3 escalaPala;   // El estirado normal de la pala (se apunta la primera vez que cambia).
+
     // ¿Hay escudo bajo la pala? Lo leen las pelotas.
     public bool Escudo => dibujoEscudo != null;
     public float AlturaEscudo => pala.position.y - 12f;
@@ -338,9 +345,9 @@ public class Muro : MonoBehaviour
             case PowerUpMuro.Tipo.Escudo:
                 if (dibujoEscudo == null)
                 {
-                    // Una línea azul de lado a lado, por debajo de la pala.
+                    // Una línea azul de pared a pared, por debajo de la pala.
                     dibujoEscudo = Piezas.Crear(cuadrado, new Color32(111, 195, 255, 255), 2, transform, "Escudo");
-                    dibujoEscudo.transform.localScale = new Vector3(110f, 0.5f, 1f);   // 440 x 2 píxeles.
+                    dibujoEscudo.transform.localScale = new Vector3(117f, 0.5f, 1f);   // 468 x 2 píxeles.
                     dibujoEscudo.transform.position = new Vector3(0f, AlturaEscudo - 1f, 0f);
                 }
                 break;
@@ -353,14 +360,25 @@ public class Muro : MonoBehaviour
                 relojVelocidad = DuraEfecto;
                 break;
             case PowerUpMuro.Tipo.Grande:
-                pala.localScale = new Vector3(1.5f, 1f, 1f);
+                CambiarPala(1.5f);
                 relojPala = DuraPala;
                 break;
             case PowerUpMuro.Tipo.Pequena:
-                pala.localScale = new Vector3(0.6f, 1f, 1f);
+                CambiarPala(0.6f);
                 relojPala = DuraPala;
                 break;
         }
+    }
+
+    // Agranda o encoge la pala a lo ancho (1 = como siempre).
+    private void CambiarPala(float tamano)
+    {
+        if (escalaPala == Vector3.zero)
+        {
+            escalaPala = pala.localScale;   // Aún no la hemos tocado: esta es la normal.
+        }
+        TamanoPala = tamano;
+        pala.localScale = new Vector3(escalaPala.x * tamano, escalaPala.y, escalaPala.z);
     }
 
     // Una bola ha rebotado en el escudo: se gasta.
@@ -385,7 +403,7 @@ public class Muro : MonoBehaviour
             {
                 // Dos balitas, una por cada punta de la pala.
                 relojBala = CadaDisparo;
-                float media = 18f * pala.localScale.x;
+                float media = 18f * TamanoPala;
                 BalaMuro.Crear(this, cuadrado, (Vector2)pala.position + new Vector2(-media, 6f));
                 BalaMuro.Crear(this, cuadrado, (Vector2)pala.position + new Vector2(media, 6f));
             }
@@ -398,7 +416,7 @@ public class Muro : MonoBehaviour
         if (relojPala > 0f)
         {
             relojPala -= dt;
-            if (relojPala <= 0f) pala.localScale = Vector3.one;
+            if (relojPala <= 0f) CambiarPala(1f);
         }
     }
 

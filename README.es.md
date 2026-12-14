@@ -40,13 +40,14 @@ Un juego 2D en pixel art hecho con Unity, donde cada mundo se juega como un clá
 
 | | Teclado y ratón | Táctil |
 |---|---|---|
-| **Ping Pong, Brickbreak, Ovni** | Ratón o flechas | Arrastra el dedo |
-| **Waka** | Flechas o WASD | Desliza el dedo |
-| **Jumper** | Flechas o A/D para moverte, Espacio o W para saltar | Joystick y botón |
+| **Ping Pong** | Ratón o flechas | Botones de subir y bajar, o arrastra |
+| **Brickbreak, Ovni** | Ratón o flechas | Botones de izquierda y derecha, o arrastra |
+| **Waka** | Flechas o WASD | Cruceta, o desliza el dedo |
+| **Jumper** | Flechas o A/D para moverte, Espacio o W para saltar | Botones de izquierda y derecha, y saltar |
 | **Quest** | Flechas o WASD para moverte, Espacio o E para atacar, Mayúsculas para esquivar (modo sin fin) | Joystick y botón |
 | **Fisher** | Flechas o WASD para moverte, Espacio o clic para pescar | Joystick y toques |
-| **Bubbles** | Flechas o A/D para moverte, Espacio para disparar | Joystick y botón |
-| **Jefe final** | A/D para moverte, Arriba o W para saltar, Espacio para la espada | Joystick y botones |
+| **Bubbles** | Flechas o A/D para moverte, Espacio para disparar | Botones de izquierda y derecha, y disparar |
+| **Jefe final** | A/D para moverte, Arriba o W para saltar, Espacio para la espada | Botones de izquierda y derecha, saltar y espada |
 
 ## Cómo está hecho
 

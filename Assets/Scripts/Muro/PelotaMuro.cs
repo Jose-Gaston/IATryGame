@@ -209,15 +209,24 @@ public class PelotaMuro : MonoBehaviour
     {
         Vector2 centro = pala.position;
         float dx = posicion.x - centro.x;
-        float dy = Mathf.Abs(posicion.y - centro.y);
+        float dy = posicion.y - centro.y;
+        float anchoPala = mediaPala.x * muro.TamanoPala;   // Agrandada o encogida.
 
-        float anchoPala = mediaPala.x * pala.localScale.x;   // Agrandada o encogida.
-        bool toca = Mathf.Abs(dx) <= anchoPala + radio && dy <= mediaPala.y + radio;
-
-        // Si ya ha pasado por debajo de la pala, no la salvamos: así no "rescata"
-        // pelotas que entran por un lado cuando ya es tarde.
-        if (!toca || posicion.y < centro.y)
+        // La pelota es redonda: buscamos el punto de la pala que le queda más
+        // cerca. Si está más lejos que su radio, no se tocan.
+        float fueraX = Mathf.Max(0f, Mathf.Abs(dx) - anchoPala);
+        float fueraY = Mathf.Max(0f, Mathf.Abs(dy) - mediaPala.y);
+        if (fueraX * fueraX + fueraY * fueraY > radio * radio)
         {
+            return;
+        }
+
+        // Si su centro ya está más abajo que el borde de arriba de la pala, ha
+        // llegado tarde: ha dado en el costado. No la salvamos; la apartamos
+        // hacia fuera y sigue cayendo.
+        if (dy < mediaPala.y)
+        {
+            direccion.x = Mathf.Sign(dx) * Mathf.Abs(direccion.x);
             return;
         }
 

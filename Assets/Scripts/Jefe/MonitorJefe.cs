@@ -175,11 +175,11 @@ public class MonitorJefe : MonoBehaviour
         tajo = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.X)
             || Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.Return);
 
-        // En el móvil: joystick, botón de saltar y botón de espada.
-        ControlesMovil.Mostrar(true, true);
+        // En el móvil: flechas de izquierda y derecha, botón de saltar y botón de espada.
+        ControlesMovil.MostrarFlechas(ControlesMovil.Flechas.Juntas, conSalto: true, conAtaque: true);
         if (ControlesMovil.Activo)
         {
-            if (Mathf.Abs(ControlesMovil.Eje.x) > 0.3f) h = Mathf.Sign(ControlesMovil.Eje.x);
+            if (ControlesMovil.Eje.x != 0f) h = ControlesMovil.Eje.x;
             pulsa |= ControlesMovil.SaltoPulsado;
             sostiene |= ControlesMovil.SaltoSostenido;
             tajo |= ControlesMovil.AtaquePulsado;

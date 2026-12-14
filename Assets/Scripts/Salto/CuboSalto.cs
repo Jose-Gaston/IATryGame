@@ -170,12 +170,11 @@ public class CuboSalto : MonoBehaviour
         sostiene = Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.W)
                 || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.Z);
 
-        // En el móvil: joystick (solo cuenta izquierda/derecha) y botón de saltar.
-        ControlesMovil.Mostrar(true, false);
+        // En el móvil: flechas de izquierda y derecha, y botón de saltar.
+        ControlesMovil.MostrarFlechas(ControlesMovil.Flechas.Juntas, conSalto: true);
         if (ControlesMovil.Activo)
         {
-            // Un poco de margen: con el dedo casi en el centro no se mueve.
-            if (Mathf.Abs(ControlesMovil.Eje.x) > 0.3f) h = Mathf.Sign(ControlesMovil.Eje.x);
+            if (ControlesMovil.Eje.x != 0f) h = ControlesMovil.Eje.x;
             pulsa |= ControlesMovil.SaltoPulsado;
             sostiene |= ControlesMovil.SaltoSostenido;
             return;

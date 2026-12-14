@@ -314,8 +314,8 @@ public class Burbujas : MonoBehaviour
                     || Input.GetKeyDown(KeyCode.W);
             if (ControlesMovil.Activo)
             {
-                ControlesMovil.Mostrar(false, true);
-                if (Mathf.Abs(ControlesMovil.Eje.x) > 0.3f) mover = Mathf.Sign(ControlesMovil.Eje.x);
+                ControlesMovil.MostrarFlechas(ControlesMovil.Flechas.Juntas, conAtaque: true);
+                if (ControlesMovil.Eje.x != 0f) mover = ControlesMovil.Eje.x;
                 disparar |= ControlesMovil.AtaquePulsado;
             }
         }

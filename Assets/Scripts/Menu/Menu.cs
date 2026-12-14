@@ -45,14 +45,14 @@ public partial class Menu : Terminal
     [SerializeField] private string nombreJuego = "PNG";
     [Tooltip("Lo que significa, debajo y más pequeño.")]
     [SerializeField] private string subtitulo = "Pony Not Genuine";
-    [SerializeField] private string version = "v0.1";
+    [SerializeField] private string version = "v1.0.0";
     [Tooltip("El nombre partido en dos líneas: entero no cabe en el monitor.")]
     [SerializeField] private string autorLinea1 = "Josep Maria";
     [SerializeField] private string autorLinea2 = "Wänseth Rodriguez";
 
     [Header("Enlaces de los créditos")]
     [Tooltip("Dirección completa, con https://. Si se deja vacía, el botón no hace nada.")]
-    [SerializeField] private string enlacePortfolio = "https://josepwanseth.portfoliobox.net/";
+    [SerializeField] private string enlacePortfolio = "https://josep-wanseth.github.io/";
     [SerializeField] private string enlaceItch = "https://truesoul.itch.io/";
 
     [Header("Jugar")]
@@ -171,7 +171,7 @@ public partial class Menu : Terminal
         sombra2.effectColor = Sombra;
         sombra2.effectDistance = new Vector2(1f, -1f);
 
-        Texto(version, 452f, 256f, Hex(0x6a6080));
+        Texto(version, 447f, 256f, Hex(0x6a6080));
 
         // Abajo a la izquierda, las monedas que llevas en todo el juego
         // (no se pierden nunca; algún día habrá tienda).

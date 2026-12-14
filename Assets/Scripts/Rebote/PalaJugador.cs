@@ -1,7 +1,8 @@
 using UnityEngine;  // MonoBehaviour, Input, Camera, Mathf...
 
-// Tu pala. Se mueve arriba y abajo con el teclado (W/S o flechas)
-// o siguiendo el dedo o el ratón mientras lo mantienes pulsado.
+// Tu pala. Se mueve arriba y abajo con el teclado (W/S o flechas), con los
+// botones de subir y bajar del móvil, o siguiendo el dedo o el ratón
+// mientras lo mantienes pulsado.
 
 public class PalaJugador : MonoBehaviour
 {
@@ -42,17 +43,20 @@ public class PalaJugador : MonoBehaviour
         // es abajo y abajo es arriba. "invertir" vale -1 en el reto y 1 normal.
         float invertir = Reto.En(1) ? -1f : 1f;
 
-        // Input.GetMouseButton(0) es el botón izquierdo del ratón.
-        // En el móvil, Unity convierte el dedo en "ratón", así que sirve igual.
-        if (Input.GetMouseButton(0))
+        // En el móvil, dos botones: subir y bajar.
+        ControlesMovil.MostrarFlechas(ControlesMovil.Flechas.SubirBajar);
+
+        // ¿Arrastras el dedo (o el ratón) por el campo, fuera de los botones?
+        if (ControlesMovil.Eje.y == 0f && ControlesMovil.DedoLibre(out Vector2 dedo))
         {
-            SeguirPuntero(invertir);
+            SeguirPuntero(dedo, invertir);
         }
         else
         {
             // "Vertical" ya viene configurado en Unity: W y la flecha arriba dan 1,
             // S y la flecha abajo dan -1, y sin pulsar nada da 0.
-            float direccion = Input.GetAxisRaw("Vertical");
+            // Los botones del móvil dan lo mismo. Clamp evita ir al doble con los dos.
+            float direccion = Mathf.Clamp(Input.GetAxisRaw("Vertical") + ControlesMovil.Eje.y, -1f, 1f);
             y += direccion * invertir * velocidad * Time.deltaTime;
         }
 
@@ -64,11 +68,11 @@ public class PalaJugador : MonoBehaviour
     }
 
     // Acerca la pala hacia donde está el dedo o el ratón.
-    private void SeguirPuntero(float invertir)
+    private void SeguirPuntero(Vector2 dedo, float invertir)
     {
         // La pantalla se mide en píxeles reales; el juego, en sus propias unidades.
         // ScreenToWorldPoint traduce de una cosa a la otra.
-        Vector3 punto = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector3 punto = Camera.main.ScreenToWorldPoint(dedo);
 
         // MoveTowards avanza hacia el objetivo sin pasarse y sin ir más rápido
         // que el máximo. Así la pala no se teletransporta.

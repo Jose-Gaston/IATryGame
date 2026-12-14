@@ -1,7 +1,7 @@
 using UnityEngine;  // Lo básico de Unity
 
 // Tú en el Laberinto: un cubo con boca. Va de casilla en casilla por los
-// pasillos. Con las flechas (o WASD), o deslizando el dedo, eliges hacia
+// pasillos. Con las flechas (o WASD), la cruceta del móvil, o deslizando el dedo, eliges hacia
 // dónde girar: el giro se guarda y se hace en cuanto se puede, así no hace
 // falta pulsar justo en el cruce. Dar la vuelta se puede siempre.
 
@@ -29,7 +29,8 @@ public class Cubo : MonoBehaviour
     private Vector2Int direccion = Vector2Int.right;    // En el mundo: arriba es (0, 1).
     private Vector2Int deseada = Vector2Int.zero;       // El giro que has pedido.
     private bool parado = true;
-    private Vector3 inicioDedo;
+    private Vector3 inicioDedo;                         // Desde dónde medimos el arrastre.
+    private bool arrastrando;                           // ¿Ya había un dedo puesto el fotograma anterior?
     private float inmune;
     // Empieza en 1,2 para que la boca siga justo donde la dejó el paso desde
     // Enjambre (allí la boca empezó a moverse 1,2 segundos antes del final).
@@ -101,12 +102,14 @@ public class Cubo : MonoBehaviour
         // no hacemos caso a nada.
         if (Pausa.Bloquea)
         {
+            arrastrando = false;
             return;
         }
 
-        // Teclado: la última flecha pulsada manda.
-        float h = Input.GetAxisRaw("Horizontal");
-        float v = Input.GetAxisRaw("Vertical");
+        // Teclado, o la cruceta del móvil: la última flecha pulsada manda.
+        ControlesMovil.MostrarFlechas(ControlesMovil.Flechas.Cruceta);
+        float h = Input.GetAxisRaw("Horizontal") + ControlesMovil.Eje.x;
+        float v = Input.GetAxisRaw("Vertical") + ControlesMovil.Eje.y;
         if (h > 0.5f) deseada = Vector2Int.right;
         else if (h < -0.5f) deseada = Vector2Int.left;
         else if (v > 0.5f) deseada = Vector2Int.up;
@@ -115,13 +118,15 @@ public class Cubo : MonoBehaviour
         // Dedo o ratón: cuenta la dirección en que lo arrastras. Cada vez que
         // pasa de "arrastre" píxeles empezamos a medir de nuevo, así puedes
         // encadenar giros sin levantar el dedo.
-        if (Input.GetMouseButtonDown(0))
+        // (Los dedos que están en la cruceta no cuentan: DedoLibre los quita.)
+        bool hayDedo = ControlesMovil.DedoLibre(out Vector2 dedo);
+        if (hayDedo && !arrastrando)
         {
-            inicioDedo = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            inicioDedo = Camera.main.ScreenToWorldPoint(dedo);
         }
-        else if (Input.GetMouseButton(0))
+        else if (hayDedo)
         {
-            Vector3 ahora = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Vector3 ahora = Camera.main.ScreenToWorldPoint(dedo);
             Vector2 d = ahora - inicioDedo;
             if (d.magnitude >= arrastre)
             {
@@ -132,6 +137,7 @@ public class Cubo : MonoBehaviour
                 inicioDedo = ahora;
             }
         }
+        arrastrando = hayDedo;
 
         // Dar la vuelta se hace al momento: el objetivo pasa a ser la casilla
         // de la que veníamos.

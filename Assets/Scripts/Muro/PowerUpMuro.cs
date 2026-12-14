@@ -56,8 +56,8 @@ public class PowerUpMuro : MonoBehaviour
 
         // ¿Toca la pala? Se tocan si están más cerca que la suma de sus medidas.
         Vector2 p = pala.position;
-        // La pala puede estar agrandada o encogida (localScale.x).
-        bool toca = Mathf.Abs(transform.position.x - p.x) <= medio.x + mediaPala.x * pala.localScale.x
+        // La pala puede estar agrandada o encogida (TamanoPala).
+        bool toca = Mathf.Abs(transform.position.x - p.x) <= medio.x + mediaPala.x * muro.TamanoPala
                  && Mathf.Abs(y - p.y) <= medio.y + mediaPala.y;
 
         if (toca)
