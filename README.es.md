@@ -66,7 +66,7 @@ El código está comentado en español y con mucho detalle a propósito, porque 
 2. Clona el repositorio y abre la carpeta desde Unity Hub:
 
    ```
-   git clone https://github.com/Jose-Gaston/PNG-Pony-Not-Genuine-My-First-AI-Game.git
+   git clone https://github.com/josep-wanseth/PNG-Pony-Not-Genuine-My-First-AI-Game.git
    ```
 
 3. Abre `Assets/Scenes/Menu/00_Menu.unity` y pulsa **Play**.
