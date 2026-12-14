@@ -1,4 +1,4 @@
-# IATryGame
+# PNG: Pony Not Genuine
 
 Proyecto de Unity 6000.6.11f1 (Built-in Render Pipeline). Responder en español.
 
